@@ -1,0 +1,23 @@
+module
+
+public import MLC.RingDD
+public import MLC.Schoen
+public import MLC.UnifC
+
+public section
+
+/-! # The top theorem without `Annul.RingQc` -/
+
+namespace MLC.RingD
+open MLC.CoverFacts MLC.Annul
+
+/-- `ringQc` from the uniformization of plane domains alone: the theorem of Schoenflies is proved (`schoenflies`), and the Riemann mapping theorem follows from both. -/
+theorem ringQc_of_unif (hU : PlaneUnif) : RingQc := ringQc hU (extRiemann (Unif.riemannMapping hU schoenflies)) schoenflies
+
+end MLC.RingD
+
+namespace MLC
+open scoped Real
+open MLC.Annul MLC.Primitive MLC.Prim
+
+end MLC

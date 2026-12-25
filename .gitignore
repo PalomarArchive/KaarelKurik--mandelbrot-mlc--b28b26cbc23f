@@ -1,0 +1,8 @@
+# build output
+.lake/
+__pycache__/
+*.pyc
+
+# papers by other people (copyright): keep them locally, not in the history
+*.pdf
+/papers/
