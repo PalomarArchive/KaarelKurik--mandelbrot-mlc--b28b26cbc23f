@@ -36,3 +36,10 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+# the same for zero area of the boundary and density of hyperbolicity (comparator-area.json)
+[[lean_lib]]
+name = "ChallengeArea"
+
+[[lean_lib]]
+name = "SolutionArea"

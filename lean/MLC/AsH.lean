@@ -28,6 +28,9 @@ theorem frontier_null : volume (frontier M) = 0 := area_zero rest
 /-- **almost every quadratic polynomial is hyperbolic** -/
 theorem ae_attracting : ∀ᵐ c : ℂ, c ∉ M ∨ HasAttractingCycle c := ae_hyperbolic rest
 
+-- Files ported from Carleson and no-wandering-domains give `ℂ` a second instance of `MeasureSpace`. It is the same measure by definition, but the statements below are to be about Mathlib's own instance.
+attribute [-instance] MeasureTheory.DoublingMeasure.toMeasureSpace
+
 /-- the same in the words of Mathlib only: the frontier of the set of the `c` for which the orbit of `0` under `z ↦ z ^ 2 + c` is bounded has Lebesgue measure zero -/
 theorem mandelbrot_frontier_null : volume (frontier {c : ℂ | Bornology.IsBounded (range fun n : ℕ => (fun z => z ^ 2 + c)^[n] 0)}) = 0 := frontier_null
 

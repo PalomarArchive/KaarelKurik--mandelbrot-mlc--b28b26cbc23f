@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ChallengeArea",
+  "solution_module": "SolutionArea",
+  "theorem_names": [
+    "mandelbrot_frontier_null",
+    "mandelbrot_ae_hyperbolic",
+    "mandelbrot_interior_eq",
+    "mandelbrot_hyperbolic_dense",
+    "mandelbrot_disks_infinitely_renormalizable",
+    "mandelbrot_disks_bounded_type"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ],
+    "con-ron": [
+      "con-ron",
+      "--jobs=1",
+      "--verified"
+    ]
+  }
+}

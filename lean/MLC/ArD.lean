@@ -96,16 +96,17 @@ lemma itin_frontier {c : M} {l : ℕ → (𝕋).P} (hc : (𝕋).Itin c l) : (c :
 def Its (T : TuningData) (Q : (ℕ → T.P) → Prop) : Set ℂ := {c : ℂ | ∃ x : M, (x : ℂ) = c ∧ ∃ l, T.Itin x l ∧ Q l}
 
 lemma prim_null_of {T : TuningData} (O : Bd.Out₀ T) (hF : ∀ (c : M) l, T.Itin c l → (c : ℂ) ∈ frontier M) : volume (Its T fun l => ∃ᶠ n in atTop, ¬ T.satellite (l n)) = 0 :=
-  adm_null (S := frontier M) (by rintro _ ⟨x, rfl, l, h, -⟩; exact hF x l h) (by rintro _ ⟨x, rfl, l, h, hp⟩; exact prim_adm O h hp)
+  adm_null (S := frontier M) (by rintro _ ⟨x, rfl, l, h, -⟩; exact hF x l h) (by rintro _ ⟨x, rfl, l, h, hp⟩; obtain ⟨κ, h1, h2⟩ := prim_adm O h hp; exact ⟨κ, h1, h2.anti fun z hz => hz.2⟩)
 
 lemma satU_null_of {T : TuningData} (O : Bd.Out₀ T) {C : ℝ} (hC : RootBd T C) (hF : ∀ (c : M) l, T.Itin c l → (c : ℂ) ∈ frontier M) :
     volume (Its T fun l => (∀ n, T.satellite (l n)) ∧ ∀ b, ∃ n, b < T.period (l n)) = 0 := by
   obtain ⟨p₀, h⟩ := sat_adm O hC
   refine adm_null (S := frontier M) (by rintro _ ⟨x, rfl, l, h, -⟩; exact hF x l h) ?_
   rintro _ ⟨x, rfl, l, h1, h2, h3⟩
-  refine h h1 h2 fun m => ?_
-  obtain ⟨n, a1, a2, a3⟩ := exists_record h3 m p₀
-  exact ⟨n, a1, a2, fun k hk => (a3 k hk).le⟩
+  obtain ⟨κ, k1, k2⟩ := h h1 h2 fun m => by
+    obtain ⟨n, a1, a2, a3⟩ := exists_record h3 m p₀
+    exact ⟨n, a1, a2, fun k hk => (a3 k hk).le⟩
+  exact ⟨κ, k1, k2.anti fun z hz => hz.2⟩
 
 /-- **infinitely many primitive levels**: area zero -/
 theorem prim_null : volume (Its 𝕋 fun l => ∃ᶠ n in atTop, ¬ (𝕋).satellite (l n)) = 0 := prim_null_of Hyp.out fun _ _ => itin_frontier

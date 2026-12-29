@@ -4,11 +4,11 @@ public import MLC.ArZV
 
 @[expose] public section
 
-/-! # Parameters of bounded type have area zero
+/-! # Parameters near a center, for the nests of bounded type
 
 * `nrm_crit`: the critical point of a normalized map; `att_of_cv`: maps near a map with a periodic critical point have an attracting cycle;
-* `Wi.unif`: the heights over all classes near `y₀` are uniformly near the heights over the levels; `Wi.center`: a center with this property; `Wi.att`: near a parameter with this class all parameters are off `∂M`;
-* **`adm_feig`: near `x`, there are disks off `∂M` of size comparable with the distance from `x`**; **`feig_null`**. -/
+* `Wi.unif`: the heights over all classes near `y₀` are uniformly near the heights over the levels; `Wi.center`: a center with this property; `Wi.att`: near a parameter with this class all parameters are off `∂M`; `DkB.lean` gets disks from this;
+* `feig_itin`: the itinerary of a parameter of bounded type. -/
 
 open Set Filter Topology Metric Complex Function MeasureTheory
 
@@ -198,75 +198,6 @@ theorem Wi.att {w : M} (hw : w ∈ Gr Q h₀ e ρ₀ r₁ Λ) {q : ℕ} (hq : 0 
   obtain ⟨j, z, z1, z2⟩ := (att_of_cv hCv hq (fun j => hcs (hcl.1 j)) hper (nrm_crit (fn_nrm W.uo W.z0 m))).exists
   exact att_ret (lp_pos _ _) hq ((hc' _).2 _ le_rfl).1 z1 z2 (h4 _)
 
-/-- **porosity at `x`** -/
-theorem Wi.adm {x₀ : M} (hx : ∀ k, x (u k) = x₀) : ∃ κ > 0, Adm κ (frontier M) x₀ := by
-  obtain ⟨κ, hκ, h1⟩ := W.section
-  obtain ⟨w, hw, ⟨q, hq, hq0⟩, h2⟩ := W.center (by positivity : 0 < κ / 16)
-  obtain ⟨ν, hν, h3⟩ := W.att hw hq hq0
-  have hρ := W.gr.hρ
-  set s : ℝ := min (κ / 4) (ν * κ / (4 * ρ₀)) with hs
-  have hs0 : 0 < s := lt_min (by positivity) (by positivity)
-  have hs1 : s ≤ κ / 4 := min_le_left _ _
-  have hs2 : s ≤ ν * κ / (4 * ρ₀) := min_le_right _ _
-  -- one level
-  have key : ∀ᶠ k in atTop, ∃ (a : ℂ) (t : ℝ), 0 < t ∧ ‖(x₀ : ℂ) - a‖ ≤ 4 * κ / s * t ∧ Disjoint (ball a t) (frontier M) ∧ ball a t ⊆ On l S r ε x τ (u k) (n k) := by
-    filter_upwards [h1, h2, h3, W.near, W.diff, W.near'] with k ⟨ψ, p1, p2, p3, p4, p5⟩ k2 k3 k4 k5 k6
-    set γ : ℂ → Tan U := fun t => hR (lp (l (u k)) (n k)) U (ψ t) with hγ
-    set F : ℂ → ℂ := fun t => Λ w (γ t) with hF
-    have hO : IsOpen (On l S r ε x τ (u k) (n k)) := om_open W.K.hθ (W.K.tw _).lv.box
-    rw [hx k] at p4
-    have hFd : DifferentiableOn ℂ F (ball 0 κ) := (k5 w hw).comp p1 p3
-    have hFt : ∀ t ∈ ball (0 : ℂ) κ, ‖F t - t‖ < κ / 16 := fun t ht => by have := k2 _ (p3 ht); rwa [p5 t ht] at this
-    have hcb : closedBall (0 : ℂ) (κ / 4) ⊆ ball 0 κ := closedBall_subset_ball (by linarith)
-    obtain ⟨t₀, ht₀, hz₀⟩ := zero_near (by positivity : 0 < κ / 4) (by linarith) hFd fun t ht => by linarith [hFt t ht]
-    have ht₀n := mem_closedBall_zero_iff.1 ht₀
-    have hb2 : ball t₀ (κ / 2) ⊆ ball 0 κ := ball_subset_ball' (by rw [dist_zero_right]; linarith)
-    have hbs : ball t₀ s ⊆ ball 0 κ := (ball_subset_ball (by linarith)).trans hb2
-    have ht₀κ : t₀ ∈ ball (0 : ℂ) κ := hcb ht₀
-    -- Schwarz's lemma in the slice
-    have hγd : DifferentiableOn ℂ γ (ball t₀ (κ / 2)) := fun t ht => ((hR_diff _ U ((p3 (hb2 ht)).2 _ le_rfl).1).comp t ((p1 t (hb2 ht)).differentiableAt (isOpen_ball.mem_nhds (hb2 ht)))).differentiableWithinAt
-    have hγm : MapsTo γ (ball t₀ (κ / 2)) (closedBall (γ t₀) ρ₀) := fun t ht => by
-      have h4 := k4 _ (p3 (hb2 ht))
-      have h5 := k4 _ (p3 ht₀κ)
-      rw [mem_closedBall] at h4 h5 ⊢
-      linarith [dist_triangle_right (γ t) (γ t₀) h₀]
-    have hoff : ∀ t ∈ ball t₀ s, ψ t ∉ frontier M := fun t ht => by
-      have h4 := dist_le_div_mul_dist_of_mapsTo_ball hγd hγm (ball_subset_ball (by linarith) ht)
-      refine k3 _ (p3 ht₀κ) _ (p3 (hbs ht)) hz₀ ?_
-      rw [dist_eq_norm] at h4
-      refine h4.trans ?_
-      have h5 : dist t t₀ ≤ ν * κ / (4 * ρ₀) := (mem_ball.1 ht).le.trans hs2
-      calc ρ₀ / (κ / 2) * dist t t₀ ≤ ρ₀ / (κ / 2) * (ν * κ / (4 * ρ₀)) := mul_le_mul_of_nonneg_left h5 (by positivity)
-        _ = ν / 2 := by field_simp; ring
-        _ ≤ ν := by linarith
-    -- Koebe
-    have hψ' : deriv ψ t₀ ≠ 0 := Koebe.deriv_ne_zero_of_injOn isOpen_ball p1 p2 ht₀κ
-    have hn0 : 0 < ‖deriv ψ t₀‖ := norm_pos_iff.2 hψ'
-    have g1 := (Two.koebe_disk hs0 (p1.mono hbs) (p2.mono hbs)).1
-    have g2 := (Two.koebe_disk (by positivity : 0 < κ / 2) (p1.mono hb2) (p2.mono hb2)).2 (1 / 2) (by norm_num) 0 (by rw [zero_sub, norm_neg]; linarith)
-    refine ⟨ψ t₀, s * ‖deriv ψ t₀‖ / 4, by positivity, ?_, Set.disjoint_left.2 fun c hc => ?_, fun c hc => ?_⟩
-    · rw [p4] at g2
-      refine g2.trans (le_of_eq ?_)
-      field_simp; ring
-    · obtain ⟨t, ht, rfl⟩ := g1 hc; exact hoff t ht
-    · obtain ⟨t, ht, rfl⟩ := g1 hc; exact p3 (hbs ht)
-  -- all levels
-  obtain ⟨N, hN⟩ := eventually_atTop.1 key
-  choose a t t0 ha hd' hsub using fun k => hN (k + N) (Nat.le_add_left _ _)
-  have ht : Tendsto t atTop (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨Metric.tendsto_nhds.2 fun η hη => ?_, .of_forall t0⟩
-    filter_upwards [(tendsto_add_atTop_nat N).eventually (W.close (by positivity : 0 < η / 4))] with k hk
-    rw [hx] at hk
-    rw [dist_zero_right, Real.norm_of_nonneg (t0 k).le]
-    have h4 := hk (hsub k (mem_ball_self (t0 k)))
-    have h5 := hk (hsub k (show a k + ((t k / 2 : ℝ) : ℂ) ∈ ball (a k) (t k) by
-      rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_real, Real.norm_of_nonneg (by linarith [t0 k])]; linarith [t0 k]))
-    have h6 := dist_triangle_right (a k + ((t k / 2 : ℝ) : ℂ)) (a k) (x₀ : ℂ)
-    rw [dist_eq_norm, add_sub_cancel_left, norm_real, Real.norm_of_nonneg (by linarith [t0 k])] at h6
-    rw [mem_ball] at h4 h5
-    linarith
-  exact ⟨_, by positivity, Adm.of_near (C := 4 * κ / s) (by positivity) ht (Frequently.of_forall fun k => ⟨ha k, hd' k⟩)⟩
-
 end
 
 /-- an infinitely renormalizable parameter of bounded type has an itinerary with bounded periods -/
@@ -288,17 +219,5 @@ lemma feig_itin {c : ℂ} (hc : c ∈ M) {b : ℕ} (h : Ck.Feig c b) : ∃ l, (�
   have hpos : 0 < (𝕋).lvlPeriod l k := Finset.prod_pos fun k _ => two_pos.trans_le ((𝕋).two_le_period (l k))
   rw [Nat.succ_eq_add_one, (𝕋).lvlPeriod_succ, Nat.mul_comm] at h1
   exact Nat.le_of_mul_le_mul_right h1 hpos
-
-/-- **porosity of `∂M` at parameters of bounded type** -/
-theorem adm_feig {c : ℂ} (hc : c ∈ M) {b : ℕ} (h : Ck.Feig c b) : ∃ κ > 0, Adm κ (frontier M) c := by
-  obtain ⟨l, hl, hb⟩ := feig_itin hc h
-  obtain ⟨B, δ, θ, hδ, hθ, H⟩ := exists_lv b
-  obtain ⟨S, d, T⟩ := H _ l hl hb
-  obtain ⟨φ, r, ε, B', δ', θ', τ, y₀, U, Q, T, h₀, e, ρ₀, r₁, Λ, r₃, -, W⟩ := exists_wi hδ hθ (fun _ : Unit => T) (fun _ => ()) tendsto_id
-  exact W.adm fun _ => rfl
-
-/-- **the infinitely renormalizable parameters of bounded type have area zero** -/
-theorem feig_null (b : ℕ) : volume {c : ℂ | c ∈ M ∧ Ck.Feig c b} = 0 :=
-  adm_null (S := frontier M) (fun c hc => by obtain ⟨l, hl, -⟩ := feig_itin hc.1 hc.2; exact itin_frontier hl) fun c hc => adm_feig hc.1 hc.2
 
 end MLC.Ar

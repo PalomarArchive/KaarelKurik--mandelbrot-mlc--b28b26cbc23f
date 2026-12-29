@@ -3,6 +3,7 @@
 **`MLC.mlc_unconditional : LocallyConnectedSpace M` (`MLC/Main.lean`): the Mandelbrot set is locally connected. No hypotheses.** Axioms: `propext`, `Classical.choice`, `Quot.sound`. First reached on 23 December 2026.
 
 * **The statement in the words of Mathlib only:** `Challenge.lean`, `mandelbrot_locallyConnected`; a second form there uses only `‖w - c‖` and connected subsets of `ℂ`.
+* **A second pair of files, for zero area of the boundary, density of hyperbolicity and disks in hyperbolic components (Theorem 1.2 and Corollary 1.3 of the preprint):** `ChallengeArea.lean`, `SolutionArea.lean`, `comparator-area.json`, `area/formalization.yaml`.
 * **To check it:** read `Challenge.lean`, then run `lake comparator`; see "Checks" below, and [the main README](../README.md#how-far-to-trust-this) for what passed when. Build and axioms alone: `./check.sh --build MLC`, `./audit.sh`.
 
 ## What the proof is
@@ -22,7 +23,7 @@ Who checked: the proofs were written by AI agents and are checked by Lean. The p
 
 **What passed, on which version, and how the statements were evaluated: [the main README](../README.md#how-far-to-trust-this).** This section has the commands.
 
-* `lake comparator`: configuration `comparator.json`, Lean's kernel only; needs `bwrap`. With nanoda and con-ron too: `./comparator.sh --config comparator-checkers.json` (about 17 minutes, memory limit 10 GB, temporary files on disk). A solution with the proof missing is rejected (`sorryAx`).
+* `lake comparator`: configuration `comparator.json`, Lean's kernel only; needs `bwrap`. With nanoda and con-ron too: `./comparator.sh --config comparator-checkers.json` (about 17 minutes, memory limit 10 GB, temporary files on disk). For the second pair: `--config comparator-area.json` or `comparator-area-checkers.json`. A solution with the proof missing is rejected (`sorryAx`).
 * nanoda and con-ron separately, with negative controls: `notes-review/Check-report.md`, section 1.3.
 * `./check.sh --build MLC`, `./audit.sh`, `./recheck-own.sh` (`leanchecker`).
 * Trusted: Lean's exporter and the compiled Mathlib. The meaning of the statement is for the reader: `Challenge.lean`.

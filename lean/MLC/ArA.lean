@@ -9,8 +9,7 @@ public import MLC.HypB
 [Jaswal, *The Mandelbrot set is locally connected*, Section 5]. `Adm κ S c`: there are arbitrarily small `R > 0` such that `D(c, R)` contains a disk of radius `κ R` that does not meet `S`.
 
 * `adm_null`: if some `κ > 0` (depending on the point) is admissible at each point of `A ⊆ S`, then `A` has area zero (Lebesgue's density theorem);
-* `Adm.of_near`: disks `D(a, s)` off `S` with `‖c - a‖ ≤ C s` and `s → 0` give an admissible number;
-* `prim_adm`: Proposition 5.2, infinitely many primitive levels. -/
+* `Adm.of_near`: disks `D(a, s)` off `S` with `‖c - a‖ ≤ C s` and `s → 0` give an admissible number. -/
 
 open Set Filter Topology Metric Complex MeasureTheory
 
@@ -47,6 +46,9 @@ theorem adm_null {A S : Set ℂ} (hAS : A ⊆ S) (h : ∀ c ∈ A, ∃ κ > 0, A
   have h3 := ae_iff.1 h2
   simp only [not_not, ofPred_mem_eq] at h3
   rwa [Measure.restrict_apply_self] at h3
+
+lemma Adm.anti {κ : ℝ} {S S' : Set ℂ} {c : ℂ} (h : Adm κ S' c) (hS : S ⊆ S') : Adm κ S c :=
+  h.mono fun _ ⟨a, ha⟩ => ⟨a, ha.trans (sdiff_subset_sdiff_right hS)⟩
 
 /-- disks off `S` whose distance from `c` is at most proportional to their radius -/
 lemma Adm.of_near {ι : Type*} {l : Filter ι} [l.NeBot] {S : Set ℂ} {c : ℂ} {a : ι → ℂ} {s : ι → ℝ} {C : ℝ} (hC : 0 ≤ C) (hs : Tendsto s l (𝓝[>] 0))

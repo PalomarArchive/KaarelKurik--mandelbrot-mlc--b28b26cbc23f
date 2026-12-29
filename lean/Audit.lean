@@ -1333,3 +1333,11 @@ public import MLC
 #print axioms MLC.Lm.bush_counterexample
 #print axioms MLC.Lm.feigenbaum_counterexample
 #print axioms MLC.Lemma22.lemma_2_2_fails
+#print axioms MLC.Ar.push_int
+#print axioms MLC.Ar.satU_int
+#print axioms MLC.Ar.Wi.disk
+#print axioms MLC.Ar.disk_unif
+#print axioms MLC.Ar.disk_scale
+#print axioms MLC.Ar.inf_int
+#print axioms MLC.Ar.disks_inf
+#print axioms MLC.Ar.disks_bdd

@@ -1120,5 +1120,9 @@ public import MLC.UdI
 public import MLC.UdJ
 public import MLC.Lemma22Proof
 public import MLC.Lemma22
+public import MLC.DkA
+public import MLC.DkB
+public import MLC.DkC
+public import MLC.DkD
 
 @[expose] public section
