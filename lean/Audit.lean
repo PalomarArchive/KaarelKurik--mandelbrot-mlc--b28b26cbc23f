@@ -1329,3 +1329,6 @@ public import MLC
 #print axioms MLC.Bw.beau_gd
 #print axioms MLC.Bw.beau_wid
 #print axioms MLC.Bw.ren_wid
+#print axioms MLC.Lm.Cy.counterexample
+#print axioms MLC.Lm.bush_counterexample
+#print axioms MLC.Lm.feigenbaum_counterexample
