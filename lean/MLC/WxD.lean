@@ -1,6 +1,7 @@
 module
 
 public import MLC.WvC
+public import MLC.MxB
 
 @[expose] public section
 
@@ -25,7 +26,7 @@ noncomputable def hw (P : ℕ) (t t' : ℝ) : List Bool → ℝ → ℝ
 def nm (w : List Bool) : ℕ := w.foldl (fun k d => 2 * k + if d then 1 else 0) 0
 
 /-- E1 = R1 of `W4-check.md`: the accesses of the island of time `s` in the order of the integers. (Topological half: these rays land in the island; it is in the note.) -/
-def Words : Prop := ∀ (c : ℂ) (N : ℕ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (K : ℕ → Set ℂ), Nst c (N + 2) n t t' y y' K → 1 ≤ N → ∀ w w' : List Bool, w.length = w'.length → nm w' = nm w + 1 →
+def Words : Prop := ∀ (c : ℂ) (N : ℕ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (K : ℕ → Set ℂ), Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → ∀ w w' : List Bool, w.length = w'.length → nm w' = nm w + 1 →
   hw (n N) (t N) (t' N) w (hh (t N) (2 * n N) (t' (N + 1))) < hw (n N) (t N) (t' N) w (hh (t' N) (2 * n N) (t (N + 1))) ∧
   hw (n N) (t N) (t' N) w (hh (t' N) (2 * n N) (t (N + 1))) < hw (n N) (t N) (t' N) w' (hh (t N) (2 * n N) (t' (N + 1)))
 

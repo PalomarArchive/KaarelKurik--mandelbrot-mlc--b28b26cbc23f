@@ -61,22 +61,45 @@ def LocC (ρ H : ℝ) : Prop := ∀ (N : Transport.Motion) (ψ p : ℂ → ℂ) 
     (∀ c ∈ O, ‖ψ c‖ < ρ ∧ deriv (fun c' => p c' - N.H (ψ c') ((N.H (ψ c)).symm (p c))) c ≠ 0) → ∀ c ∈ O, ∃ ε > 0, ball c ε ⊆ O ∧ Gehr.MQc (ball c ε) (fun c => (N.H (ψ c)).symm (p c)) H
 
 section
-variable {Θ : Finset ℝ} {W A : Set ℂ} {α : ℂ → ℂ} {d y z : ℂ} {n r k : ℕ} {ψ : ℂ → ℂ} {Mo : Transport.Motion} {ρ H : ℝ} {w w' : ℂ}
+variable {Θ : Finset ℝ} {W A : Set ℂ} {α : ℂ → ℂ} {d y z : ℂ} {n r k : ℕ} {ψ : ℂ → ℂ} {Mo : Transport.Motion} {ρ H : ℝ} {F O K : Set ℂ}
 
 /-- over the ring, `Z_k` is locally quasiconformal -/
-lemma Stg.loc_mqc (T : Stg Θ W α d n r k ψ Mo) (hq : LocC ρ H) (hR : Rg Θ d n r k = P Θ n d w \ closure (P Θ (n + r) d w')) (hρ : ∀ c ∈ Q Θ W (n + k) d, ‖ψ c‖ < ρ) (hQ : Q Θ W (n + k) d ⊆ Q Θ W (n + r) d) (hP : IsOpen (P Θ n d w))
-    (hz : z ∈ Q Θ W (n + k) d) (hz' : Zk ψ Mo k z ∈ P Θ n d w \ closure (P Θ (n + r) d w')) : ∃ ε > 0, Gehr.MQc (ball z ε) (Zk ψ Mo k) H := by
-  have hOo : IsOpen (Q Θ W (n + k) d ∩ Zk ψ Mo k ⁻¹' (P Θ n d w \ closure (P Θ (n + r) d w'))) := ((Zk_cont T.X).mono hQ).isOpen_inter_preimage (T.B.Q_open _) (hP.sdiff isClosed_closure)
+lemma Stg.loc_mqc (T : Stg Θ W α d n r k F ψ Mo) (hq : LocC ρ H) (hR : Rg Θ d n r k F = O \ K) (hρ : ∀ c ∈ Q Θ W (n + k) d, ‖ψ c‖ < ρ) (hQ : Q Θ W (n + k) d ⊆ Q Θ W (n + r) d) (hP : IsOpen O) (hKc : IsClosed K)
+    (hz : z ∈ Q Θ W (n + k) d) (hz' : Zk ψ Mo k z ∈ O \ K) : ∃ ε > 0, Gehr.MQc (ball z ε) (Zk ψ Mo k) H := by
+  have hOo : IsOpen (Q Θ W (n + k) d ∩ Zk ψ Mo k ⁻¹' (O \ K)) := ((Zk_cont T.X).mono hQ).isOpen_inter_preimage (T.B.Q_open _) (hP.sdiff hKc)
   obtain ⟨ε, hε, -, h3⟩ := hq Mo ψ (fun c => (f c)^[k] c) (Q Θ W (n + r) d) _ T.X.opn T.X.diff T.X.inj T.X.img (own_diff k).differentiableOn hOo (inter_subset_left.trans hQ) (fun c hc =>
     ⟨hρ c hc.1, T.simple (x := Zk ψ Mo k c) (by rw [hR]; exact hc.2) hc.1 Zk_eq.symm⟩) z ⟨hz, hz'⟩
   exact ⟨ε, hε, h3⟩
 
-lemma Stg.loc_count (T : Stg Θ W α d n r k ψ Mo) (hR : Rg Θ d n r k = P Θ n d w \ closure (P Θ (n + r) d w')) (hy : y ∈ P Θ n d w \ closure (P Θ (n + r) d w')) :
+lemma Stg.loc_count (T : Stg Θ W α d n r k F ψ Mo) (hR : Rg Θ d n r k F = O \ K) (hy : y ∈ O \ K) :
     {z ∈ Q Θ W (n + k) d | Zk ψ Mo k z = y}.encard ≤ {x ∈ P Θ (n + k) d d | (f d)^[k] x = y}.encard := by
   refine (encard_le_encard (s := {z ∈ Q Θ W (n + k) d | Zk ψ Mo k z = y}) (t := {c | c ∈ Q Θ W (n + k) d ∧ (f c)^[k] c = Mo.H (ψ c) y}) fun z hz => ⟨hz.1, ?_⟩).trans (T.count (x := y) (by rw [hR]; exact hy))
   have := Zk_eq (ψ := ψ) (Mo := Mo) (k := k) (c := z)
   rw [hz.2] at this; exact this.symm
 end
+
+/-- the stages of the times -/
+lemma Times.stg {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} {d : ℂ} {n r k : ℕ} {w w' : ℂ} {S : Set ℕ} {N : ℕ → ℕ} {ψ : ℂ → ℂ} {Mo : Transport.Motion} (T : Times Θ d n r w w' S N) (B : Base Θ W α) (hd : d ∈ W) (hm : d ∈ Mrep) (hk : k ∈ S)
+    (hcl : closure (Q Θ W (n + k) d) ⊆ Q Θ W (n + r) d) (X : Ext Θ α (Q Θ W (n + r) d) d (n + r + 1) ψ Mo) : Stg Θ W α d n r k {(f d)^[k] d} ψ Mo := by
+  have Z := B.pz hd hm.1
+  have hdK : d ∈ fill d := by simpa [f] using Prim.fill_iter Z.zero_fill 1
+  have ho : ∀ i, (f d)^[i] d ≠ α d := fun i => by rw [Pz.w_succ]; exact B.orb_ne hd hm _
+  have im : ∀ i m, (f d)^[i] '' P Θ (m + i) d d = P Θ m d ((f d)^[i] d) := fun i m => Z.img_iter hdK ho i m
+  have hfK : ∀ i, (f d)^[i] d ∈ fill d := fun i => Prim.fill_iter hdK i
+  have h4 : ∀ j, 1 ≤ j → j ≤ k → d ∈ P Θ (n + k - j) d ((f d)^[j] d) → (0 : ℂ) ∈ (f d)^[j - 1] '' P Θ (n + k) d d := fun j hj1 hj h3 => by
+    have := im (j - 1) (n + k - j + 1)
+    rw [show n + k - j + 1 + (j - 1) = n + k by omega] at this
+    rw [this, Z.P_crit (hfK _) (Z.orb_off hdK ho _ _), ← Function.iterate_succ_apply' (f d), Nat.succ_eq_add_one, Nat.sub_add_cancel hj1]
+    exact h3
+  refine ⟨B, hd, hm, finite_singleton _, fun q hq => by rw [mem_singleton_iff.1 hq, Gr_fill (hfK k)]; positivity, fun j hj1 hrj hj h3 => ⟨_, rfl, ?_⟩, fun j hj1 hjr hj h3 => T.tame k hk (j - 1) (by omega) (h4 j hj1 hj h3), hcl, X⟩
+  obtain ⟨y, hy, hy0⟩ : (0 : ℂ) ∈ (f d)^[j - 1] '' P Θ (n + r + k) d d := by
+    obtain ⟨y, hy, hy0⟩ := h4 j hj1 hj h3
+    by_contra h
+    exact T.unb k hk (j - 1) (by omega) ⟨y, ⟨hy, fun h' => h ⟨y, h', hy0⟩⟩, hy0⟩
+  rw [← im k (n + r)]
+  refine ⟨y, hy, ?_⟩
+  rw [show k = k - j + 1 + (j - 1) by omega, Function.iterate_add_apply, hy0, Function.iterate_succ_apply, show k - j + 1 + (j - 1) - j = k - j by omega]
+  simp [f]
 
 /-- **Transfer** -/
 theorem transfer : Transfer := fun {Θ W α d n r w w' S N} B hd hm hcl T => by
@@ -100,8 +123,8 @@ theorem transfer : Transfer := fun {Θ W α d n r w w' S N} B hd hm hcl T => by
     exact ⟨(‖ψ c₀‖ + 1) / 2, by linarith, fun c hc => by have : ‖ψ c‖ ≤ ‖ψ c₀‖ := h2 hc; linarith⟩
   obtain ⟨H, hH, hψH⟩ := exists_mqc (Near.schottky Uz.planeUnif) hρ
   have hle : ∀ {k}, k ∈ {k ∈ S | m₁ ≤ k} → closure (Q Θ W (n + k) d) ⊆ closure (Q Θ W m₁ d) := fun {k} hk => closure_mono (B.Q_anti hd hm (by have := hk.2; omega))
-  have hStg : ∀ k ∈ {k ∈ S | m₁ ≤ k}, Stg Θ W α d n r k ψ Mo := fun k hk => ⟨B, hd, hm, T.unb k hk.1, T.tame k hk.1, (hle hk).trans hm₁, X⟩
-  have hRg : ∀ k ∈ S, Rg Θ d n r k = P Θ n d w \ closure (P Θ (n + r) d w') := fun k hk => by rw [Rg, hPn k hk, hPr k hk]
+  have hStg : ∀ k ∈ {k ∈ S | m₁ ≤ k}, Stg Θ W α d n r k {(f d)^[k] d} ψ Mo := fun k hk => T.stg B hd hm hk.1 ((hle hk).trans hm₁) X
+  have hRg : ∀ k ∈ S, Rg Θ d n r k {(f d)^[k] d} = P Θ n d w \ closure (P Θ (n + r) d w') := fun k hk => by rw [Rg, Kp, biUnion_singleton, hPn k hk, hPr k hk]
   have hQU : ∀ {k}, k ∈ {k ∈ S | m₁ ≤ k} → Q Θ W (n + k) d ⊆ Q Θ W (n + r) d := fun hk => subset_closure.trans ((hle hk).trans hm₁)
   -- the inner piece
   have hin : ∀ k ∈ {k ∈ S | m₁ ≤ k}, ∀ z ∈ Q Θ W (n + r + k) d, Zk ψ Mo k z ∈ closure (P Θ (n + r) d w') := fun k hk z hz => by
@@ -128,7 +151,7 @@ theorem transfer : Transfer := fun {Θ W α d n r w w' S N} B hd hm hcl T => by
     rw [mem_iInter] at hz
     exact ⟨hz _, hin k hk z (hz _)⟩
   have hqc : ∀ k ∈ {k ∈ S | m₁ ≤ k}, ∀ z ∈ Q Θ W (n + k) d, Zk ψ Mo k z ∈ P Θ n d w → Zk ψ Mo k z ∉ closure (P Θ (n + r) d w') → ∃ ε > 0, Gehr.MQc (ball z ε) (Zk ψ Mo k) H := fun k hk z hz h1 h2 =>
-    (hStg k hk).loc_mqc hψH (hRg k hk.1) (fun c hc => hψρ c (hle hk (subset_closure hc))) (hQU hk) hS.P_open hz ⟨h1, h2⟩
+    (hStg k hk).loc_mqc hψH (hRg k hk.1) (fun c hc => hψρ c (hle hk (subset_closure hc))) (hQU hk) hS.P_open isClosed_closure hz ⟨h1, h2⟩
   have hN : ∀ k ∈ {k ∈ S | m₁ ≤ k}, ∀ y ∈ P Θ n d w, y ∉ closure (P Θ (n + r) d w') → {z ∈ Q Θ W (n + k) d | Zk ψ Mo k z = y}.encard ≤ N k := fun k hk y hy hy' =>
     ((hStg k hk).loc_count (hRg k hk.1) ⟨hy, hy'⟩).trans (T.deg k hk.1 y hy)
   have hdis : ∀ k ∈ {k ∈ S | m₁ ≤ k}, ∀ k' ∈ {k ∈ S | m₁ ≤ k}, k < k' → ∀ z ∈ Q Θ W (n + k') d, Zk ψ Mo k z ∈ closure (P Θ (n + r) d w') := fun k hk k' hk' hlt z hz =>

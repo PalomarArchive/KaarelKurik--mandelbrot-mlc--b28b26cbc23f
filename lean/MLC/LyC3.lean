@@ -13,7 +13,7 @@ public section
 Paper proof: `notes-review/Lyubich99-plan.md`, section 3, P7b (revised).
 * `inf_rigid`: over `y ∈ ∂M` the Cauchy transform of an invariant bounded coefficient on the filled Julia set is `0` outside it;
 * `fin_aff`: the field `α` of `direction` is not affine; `dir_ne`: so `e ≠ 0`;
-* `limit_eq`: the first order equation of a sequence of pairs of maps of one class on lines in the direction `e`;
+* `limit_eq`: the first order equation of a sequence of pairs of maps of one class, on lines whose directions converge to `e`;
 * `uniqLine`. -/
 
 open Set Filter Topology Metric Complex MeasureTheory
@@ -163,9 +163,9 @@ lemma quot_diff {h : ℕ → Tan U} {h₀ : Tan U} {l : ℕ → ℂ} {w : ℕ �
   exact h3.congr fun n => sub_add_cancel _ _
 
 /-- **the limit of the first order equation at one point** -/
-theorem limit_eq {e h₀ : Tan U} {h : ℕ → Tan U} {l : ℕ → ℂ} {φ F : ℕ → ℂ → ℂ} {F₀ : ℂ → ℂ} {ε : ℕ → ℝ} {z : ℂ} (hU : IsOpen U) (hz : z ∈ U) (hh : Tendsto h atTop (𝓝 h₀)) (he : EqOn (fn h₀) g U)
+theorem limit_eq {e₀ h₀ : Tan U} {h e : ℕ → Tan U} {l : ℕ → ℂ} {φ F : ℕ → ℂ → ℂ} {F₀ : ℂ → ℂ} {ε : ℕ → ℝ} {z : ℂ} (hU : IsOpen U) (hz : z ∈ U) (hh : Tendsto h atTop (𝓝 h₀)) (hel : Tendsto e atTop (𝓝 e₀)) (he : EqOn (fn h₀) g U)
     (hl0 : ∀ n, l n ≠ 0) (hl : Tendsto l atTop (𝓝 0)) (hF : TendstoLocallyUniformly F F₀ atTop) (hF₀ : Continuous F₀) (hε : Tendsto ε atTop (𝓝 0)) (hφ : ∀ᶠ n in atTop, ∀ w, ‖φ n w - w - l n * F n w‖ ≤ ‖l n‖ * ε n)
-    (hc : ∀ n, φ n z ∈ U ∧ φ n (fn (h n) z) = fn (h n + l n • e) (φ n z)) : F₀ (g z) = deriv g z * F₀ z + (fn e z - z ^ 2) := by
+    (hc : ∀ n, φ n z ∈ U ∧ φ n (fn (h n) z) = fn (h n + l n • e n) (φ n z)) : F₀ (g z) = deriv g z * F₀ z + (fn e₀ z - z ^ 2) := by
   have hhz : Tendsto (fun n => fn (h n) z) atTop (𝓝 (g z)) := by
     rw [← he hz, tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun _ => norm_nonneg _) (fun n => fn_sub_le (h n) h₀ (subset_closure hz)) (tendsto_iff_norm_sub_tendsto_zero.1 hh)
@@ -176,8 +176,11 @@ theorem limit_eq {e h₀ : Tan U} {h : ℕ → Tan U} {l : ℕ → ℂ} {φ F : 
     rw [zero_mul, zero_add] at h1
     exact h1.congr fun n => by rw [mul_div_cancel₀ _ (hl0 n), sub_add_cancel]
   have q4 := quot_diff hU hz hh he q3 q2
-  have q5 : Tendsto (fun n => fn e (φ n z) - φ n z ^ 2) atTop (𝓝 (fn e z - z ^ 2)) :=
-    (((fn_diff e).1.differentiableAt (hU.mem_nhds hz)).continuousAt.tendsto.comp q3).sub (q3.pow 2)
+  have q5 : Tendsto (fun n => fn (e n) (φ n z) - φ n z ^ 2) atTop (𝓝 (fn e₀ z - z ^ 2)) := by
+    have h1 : Tendsto (fun n => fn e₀ (φ n z)) atTop (𝓝 (fn e₀ z)) := ((fn_diff e₀).1.differentiableAt (hU.mem_nhds hz)).continuousAt.tendsto.comp q3
+    have h2 : Tendsto (fun n => fn (e n) (φ n z) - fn e₀ (φ n z)) atTop (𝓝 0) :=
+      squeeze_zero_norm (fun n => fn_sub_le _ _ (subset_closure (hc n).1)) (tendsto_iff_norm_sub_tendsto_zero.1 hel)
+    simpa using (h2.add h1).sub (q3.pow 2)
   refine tendsto_nhds_unique q1 ((q4.add q5).congr fun n => ?_)
   obtain ⟨h1, h2⟩ := hc n
   rw [h2, fn_line _ _ _ (subset_closure h1), add_sub_right_comm, add_div, mul_div_cancel_left₀ _ (hl0 n)]
@@ -211,11 +214,11 @@ theorem fo_aff {y₀ : M} {e : Tan U} {α ω : ℂ → ℂ} {N : Set ℂ} {B R C
       rw [hoff z hz.2, hoff _ (hgK z (hNV hz.1) hz.2), hfo z hz.1, heq z (hNU hz.1) hz.2]; ring
 
 /-- **the first order equation for a sequence of pairs** -/
-theorem seq_fo {e h₀ : Tan U} {h : ℕ → Tan U} {l : ℕ → ℂ} {b : ℕ → BeltramiCoeff} {φ : ℕ → ℂ → ℂ} {N : Set ℂ} {B R : ℝ} (hU : IsOpen U) (hUV : U ⊆ V') (hQ : QL g V' V) (hNo : IsOpen N) (hNU : N ⊆ U) (he : EqOn (fn h₀) g U)
-    (hh : Tendsto h atTop (𝓝 h₀)) (hl0 : ∀ n, l n ≠ 0) (hl : Tendsto l atTop (𝓝 0)) (hφ : ∀ n, IsPrincipalSolution (b n) (φ n)) (hb : ∀ n z, ‖(b n).μ z‖ ≤ B * ‖l n‖) (hs : ∀ n z, R < ‖z‖ → (b n).μ z = 0)
-    (hi : ∀ n, ∀ᵐ z, z ∈ N → (b n).μ (fn (h n) z) * conj (deriv (fn (h n)) z) = (b n).μ z * deriv (fn (h n)) z) (hd : ∀ n, ∀ z ∈ N, φ n z ∈ U ∧ φ n (fn (h n) z) = fn (h n + l n • e) (φ n z)) :
+theorem seq_fo {e₀ h₀ : Tan U} {h e : ℕ → Tan U} {l : ℕ → ℂ} {b : ℕ → BeltramiCoeff} {φ : ℕ → ℂ → ℂ} {N : Set ℂ} {B R : ℝ} (hU : IsOpen U) (hUV : U ⊆ V') (hQ : QL g V' V) (hNo : IsOpen N) (hNU : N ⊆ U) (he : EqOn (fn h₀) g U)
+    (hh : Tendsto h atTop (𝓝 h₀)) (hel : Tendsto e atTop (𝓝 e₀)) (hl0 : ∀ n, l n ≠ 0) (hl : Tendsto l atTop (𝓝 0)) (hφ : ∀ n, IsPrincipalSolution (b n) (φ n)) (hb : ∀ n z, ‖(b n).μ z‖ ≤ B * ‖l n‖) (hs : ∀ n z, R < ‖z‖ → (b n).μ z = 0)
+    (hi : ∀ n, ∀ᵐ z, z ∈ N → (b n).μ (fn (h n) z) * conj (deriv (fn (h n)) z) = (b n).μ z * deriv (fn (h n)) z) (hd : ∀ n, ∀ z ∈ N, φ n z ∈ U ∧ φ n (fn (h n) z) = fn (h n + l n • e n) (φ n z)) :
     ∃ ω : ℂ → ℂ, Measurable ω ∧ (∀ z, ‖ω z‖ ≤ B) ∧ (∀ z, R < ‖z‖ → ω z = 0) ∧ (∀ᵐ z, z ∈ N → ω (g z) * conj (deriv g z) = ω z * deriv g z) ∧
-      ∀ z ∈ N, cauchyTransform ω (g z) = deriv g z * cauchyTransform ω z + (fn e z - z ^ 2) := by
+      ∀ z ∈ N, cauchyTransform ω (g z) = deriv g z * cauchyTransform ω z + (fn e₀ z - z ^ 2) := by
   have hln : ∀ n, 0 < ‖l n‖ := fun n => norm_pos_iff.2 (hl0 n)
   obtain ⟨ν, hν⟩ : ∃ ν : ℕ → ℂ → ℂ, ∀ n z, ν n z = (l n)⁻¹ * (b n).μ z := ⟨_, fun _ _ => rfl⟩
   have hνl : ∀ n, (b n).μ = fun z => l n * ν n z := fun n => by funext z; rw [hν, mul_inv_cancel_left₀ (hl0 n)]
@@ -242,7 +245,7 @@ theorem seq_fo {e h₀ : Tan U} {h : ℕ → Tan U} {l : ℕ → ℂ} {b : ℕ �
   have hk' : Tendsto (fun n => C₂ * B * (B * ‖l (τ n)‖)) atTop (𝓝 0) := by
     have h1 := hk.const_mul (C₂ * B)
     rwa [mul_zero] at h1
-  refine limit_eq (h := fun n => h (τ n)) (l := fun n => l (τ n)) (φ := fun n => φ (τ n)) (F := fun n => cauchyTransform (ν (τ n))) hU (hNU hz) (hh.comp hτ.tendsto_atTop) he (fun n => hl0 _) hlτ ω5 (cau_cont ω1 ω2 ω3) hk' ?_ fun n => hd (τ n) z hz
+  refine limit_eq (h := fun n => h (τ n)) (e := fun n => e (τ n)) (l := fun n => l (τ n)) (φ := fun n => φ (τ n)) (F := fun n => cauchyTransform (ν (τ n))) hU (hNU hz) (hh.comp hτ.tendsto_atTop) (hel.comp hτ.tendsto_atTop) he (fun n => hl0 _) hlτ ω5 (cau_cont ω1 ω2 ω3) hk' ?_ fun n => hd (τ n) z hz
   filter_upwards [hk.eventually (gt_mem_nhds hk₀)] with n hn w
   have h1 := hF (b (τ n)) (φ (τ n)) _ hn.le (hb (τ n)) (fun z hz => hs _ z ((le_max_left _ _).trans_lt hz)) (hφ _) w
   rw [hνl, cau_mul] at h1
@@ -300,7 +303,7 @@ theorem uniqLine : UniqLine := by
     have h2 := h1.div_const ‖e‖
     rw [zero_div] at h2
     exact h2.congr fun n => mul_div_cancel_right₀ _ hen.ne'
-  obtain ⟨ω, ω1, ω2, ω3, ω4, hfo⟩ := seq_fo (B := C * ‖e‖) hUo hUV hQ hNo hNU he hhl hl0 hll hφp (fun n z => (hbb n z).trans (le_of_eq (by rw [hle]; ring))) hbs hbi hφd
+  obtain ⟨ω, ω1, ω2, ω3, ω4, hfo⟩ := seq_fo (B := C * ‖e‖) hUo hUV hQ hNo hNU he hhl tendsto_const_nhds hl0 hll hφp (fun n z => (hbb n z).trans (le_of_eq (by rw [hle]; ring))) hbs hbi hφd
   obtain ⟨a, b', hab⟩ := fo_aff hy hQ hC hNo hKN hNU hNV hα hαg heq ω1 ω2 ω3 ω4 hfo
   exact hnot a b' hab
 

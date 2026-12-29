@@ -1,6 +1,7 @@
 module
 
 public import MLC.WzB
+public import MLC.MxB
 
 public section
 
@@ -119,20 +120,23 @@ theorem pre_cont {c : ℂ} {Z T : Set ℂ} (hZ : IsCompact Z) (hZf : IsPreconnec
 section
 variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {l a k M i₀ : ℕ} {T : Set ℂ}
 
-lemma pet_of (H : Lvs b c n t t' ρ y) {m : ℕ} (S : Nst c m n t t' y y' K) (h1 : 1 ≤ k) (hk : k ≤ m) : Pet c (n k) (y k) (K k) := by
+lemma pet_of {L₀ L m : ℕ} (H : Lvm b c L₀ n t t' ρ y) (S : Nsw c L m n t t' y y' K) (h1 : 1 ≤ k) (hk : k ≤ m) : Pet c (n k) (y k) (K k) := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have C := H.ch (j + 1) (by omega)
-  exact exists_pet (C.po j (by omega)) (C.mem j (by omega)).1 (C.mem j (by omega)).2 (S.lv _ h1 hk)
+  exact exists_pet (H.po j) (H.co j).1 (H.co j).2 (S.lv _ h1 hk)
+
+/-- the petals of any level, of any type -/
+lemma petal_lit {L₀ L m : ℕ} (H : Lvm b c L₀ n t t' ρ y) (S : Nsw c L (m + 1) n t t' y y' K) {k : ℕ} (hk : k ≤ m) (i : ℕ) : (f c)^[i] '' K (k + 1) ⊆ Lit c (n (k + 1)) := fun z hz =>
+  H.mem_lit (i + 1) (by rw [(pet_of H S (k := k + 1) (by omega) (by omega)).succ]; exact hz)
 
 /-- the petals of the bush `a`: `f^i (K l)` is the petal `i + 1` -/
-lemma petal_bsh (H : Lvs b c n t t' ρ y) {m : ℕ} (S : Nst c m n t t' y y' K) (h1 : 1 ≤ l) (hk : l ≤ m) {i : ℕ} (hi : (i + 1) % n (l - 1) = a % n (l - 1)) : (f c)^[i] '' K l ⊆ Bsh c (n (l - 1)) (n l) a := fun z hz =>
-  (mem_bsh' (H.ch l h1)).2 ⟨i + 1, hi, by rw [(pet_of H S h1 hk).succ]; exact hz⟩
+lemma petal_bsh (H : Lvm b c (l + 1) n t t' ρ y) {L m : ℕ} (S : Nsw c L m n t t' y y' K) (h1 : 1 ≤ l) (hk : l ≤ m) {i : ℕ} (hi : (i + 1) % n (l - 1) = a % n (l - 1)) : (f c)^[i] '' K l ⊆ Bsh c (n (l - 1)) (n l) a := fun z hz =>
+  (mem_bsh' (H.ch l h1 (by omega))).2 ⟨i + 1, hi, by rw [(pet_of H S h1 hk).succ]; exact hz⟩
 
 /-- **the trees**: full continua in the bush `a`, that contain the critical orbit in it -/
-theorem isT_facts (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) :
+theorem isT_facts (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) :
     IsCompact T ∧ IsConnected T ∧ IsPreconnected Tᶜ ∧ T.Nontrivial ∧ T ⊆ Bsh c (n (l - 1)) (n l) a ∧ ∀ j, (f c)^[j] c ∈ Bsh c (n (l - 1)) (n l) a → (f c)^[j] c ∈ T := by
   obtain ⟨hk, hi, rfl⟩ := hT
-  have C := H.ch l h1
+  have C := H.ch l h1 (by omega)
   have k1 : l < k := by omega
   have k2 : k + 1 ≤ l + 3 := by omega
   have L := S.lv k (by omega) (by omega)
@@ -172,12 +176,12 @@ variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : �
   {h₃ : ℝ} {P₃ : ℂ → ℂ} {D K' : Set ℂ} {r E : ℂ → ℂ} {T : Set ℂ}
 
 /-- **`T*` is a full continuum in `D`, and its cover exists** -/
-theorem tsEx (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (S : Nst c (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
+theorem tsEx (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
     (hS : Snd c n l a (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p)) h₃ P₃ D K' r E) (hT : IsT c n t t' y y' l a k M i₀ T) :
     IsCompact (Ts c n l p pr s D K' r T) ∧ IsConnected (Ts c n l p pr s D K' r T) ∧ IsPreconnected (Ts c n l p pr s D K' r T)ᶜ ∧ (Ts c n l p pr s D K' r T).Nontrivial ∧
       ∃ h Q, AC (Ts c n l p pr s D K' r T) (D \ Ts c n l p pr s D K' r T) Q h := by
   have h1 := Z.one_le
-  have Cl := H.ch l h1
+  have Cl := H.ch l h1 (by omega)
   obtain ⟨t1, t2, t3, t4, t5, t6⟩ := isT_facts H S h1 hT
   obtain ⟨x, hx⟩ := (bsh_cont Cl a).2.1.nonempty
   have hd : n (l - 1) ∣ s * n l := (H.dvd (Nat.sub_le l 1)).mul_left s

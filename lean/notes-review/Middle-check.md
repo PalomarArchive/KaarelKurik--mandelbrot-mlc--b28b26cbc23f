@@ -1,6 +1,6 @@
 # Referee report: from (AL) to bounded widths at all levels
 
-Texts: `DL-depth.md` (12:33), `DL-waves.md` [W], `DL-bridge.md` [Br], `DL-frame.md` section 2, [KL, 3.1.4] with its proof. No `*-check*` file, `Second-readings.md`, `Chain.md`, `DL-verdict.md`, `PLAN.md` was opened before this was written.
+Texts: `DL-depth.md` (12:33), `DL-waves.md` [W], `DL-bridge.md` [Br], `DL-frame.md` section 2, [KL, 3.1.4] with its proof. No `*-check*` file, `Second-readings.md`, `Chain.md`, `PLAN.md` was opened before this was written.
 
 ## Verdict
 

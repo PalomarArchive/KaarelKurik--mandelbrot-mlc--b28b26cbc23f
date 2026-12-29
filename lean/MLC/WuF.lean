@@ -174,7 +174,7 @@ lemma Stg.nb (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ �
     rcases Nat.eq_zero_or_pos m with h0 | h0
     · exact ⟨n l - 1, by omega, by rw [Nat.sub_add_cancel hn, Nat.mod_self, h0]⟩
     · exact ⟨m - 1, by omega, by rw [Nat.sub_add_cancel h0, Nat.mod_eq_of_lt nf]⟩
-  refine ⟨i', h1, h2, fun j => outer (nst_cut H.nst (by omega) (by omega)) Z.one_le H.chn (H.lvs.ch l Z.one_le) H.i_lt h1 (fun h => ?_) ?_ j⟩
+  refine ⟨i', h1, h2, fun j => outer (nst_cut H.nst (by omega) (by omega)) Z.one_le H.chn (H.lvs.ch l Z.one_le (by omega)) H.i_lt h1 (fun h => ?_) ?_ j⟩
   · rw [← h, he, hm] at h2
     have h3 : 0 < n (J - 1) := Nat.pos_of_ne_zero fun h => by have := Z.per; rw [h, mul_zero] at this; omega
     exact H.wave.ne (ZMod.val_injective _ (Nat.eq_of_mul_eq_mul_left h3 h2))

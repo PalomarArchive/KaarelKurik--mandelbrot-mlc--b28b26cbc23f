@@ -49,7 +49,7 @@ If `x ≠ 1/4` is parabolic, it is the landing point of a periodic ray `u(a)`, a
 | Lemma 2 | `MLC/TrE.lean` | `away`, `land2` |
 | Proposition 4 | `MLC/TrF.lean` | `exists_base_eq`, `own_graph`, `sep_pair` |
 | Proposition 6 | `MLC/TrG.lean` | `tune_per`, `sides` |
-| 5 | `MLC/TrH.lean` | `trans_tuned`, `ren_words`, `ren` |
+| 5 | `MLC/TrH.lean` | `cuts_tuned`, `word_cuts`, `ren_words`, `ren` |
 
 Differences. Lemma 2 is proved in the whole wake `W_P(t₀, t₀')`, with the period `n₀` of the rays, not with the fixed point `α`. The rays of a pair may be equal in Lemma 3; one ray does not separate, because a component of its complement without a point outside `M` would be bounded and open with at most one boundary point (`single`).
 The same argument (an open bounded set with at most one boundary point is empty) replaces the components of the interior in Proposition 6. The equation `W` = component of `d` is needed for Proposition 4; it is not a field of `Yoc.Root`.

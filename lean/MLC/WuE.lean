@@ -2,6 +2,7 @@ module
 
 public import MLC.WvR
 public import MLC.NcO
+public import MLC.MxB
 
 public section
 
@@ -250,7 +251,7 @@ section levels
 variable {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ} {l : ℕ}
 
 /-- **(F1)**: a petal that meets the petal `i` is on the outer side of the rays `e1`, `e2` at all places -/
-theorem outer (S : Nst c (l + 2) n t t' y y' K) (hl : 1 ≤ l) (Cn : Chn c l n t t' y K x) (C : Nc.Chain c l n t t' ρ y) {i i' : ℕ} (hi : i < n l) (hi' : i' < n l) (hne : i ≠ i')
+theorem outer (S : Nsw c (l + 1) (l + 2) n t t' y y' K) (hl : 1 ≤ l) (Cn : Chn c l n t t' y K x) (C : Nc.Chain c l n t t' ρ y) {i i' : ℕ} (hi : i < n l) (hi' : i' < n l) (hne : i ≠ i')
     (hm : ((f c)^[i] '' K l ∩ (f c)^[i'] '' K l).Nonempty) (r : ℕ) : (f c)^[i'] '' K l ⊆ Sec (Rb c) ((f c)^[i] (x r)) (e2 l n t t' i r) (e1 l n t t' i r + 1) := by
   have H := cx_of S hl Cn
   have L := H.L
@@ -380,7 +381,7 @@ theorem Stg.isl_pet (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a
     pr (s * p) '' Isl U C fs (s * p) e ⊆ (f c)^[i'] '' K l := by
   have Z := H.stage
   have Hx := H.cx
-  have hC := H.lvs.ch (l + 1) (by omega)
+  have hC := H.lvs.ch (l + 1) (by omega) (by omega)
   obtain ⟨_, _, _, V₁⟩ := Z.proj.cover (s * p)
   have sU := Fl.isl_sub Z.tower Z.little (s * p) e
   have lit : ∀ w ∈ Isl U C fs (s * p) e, (f c)^[s * n l] (pr (s * p) w) ∈ PBw.Lit c (n (l + 1)) := fun w hw => by
@@ -417,7 +418,7 @@ theorem Stg.ray (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W �
   have Z := H.stage
   have hc := H.lvs.mem
   have D := dynM hc
-  have hC := H.lvs.ch (l + 1) (by omega)
+  have hC := H.lvs.ch (l + 1) (by omega) (by omega)
   obtain ⟨_, _, _, V₁⟩ := Z.proj.cover (s * p)
   obtain ⟨θ', ⟨k, hk⟩, e⟩ := one_ray hc hε (m := s * n l) (θ := θ) (w := fun u => pr (s * p) (Pt (β u)))
     (V₁.holo.continuousOn.comp (HP.hol.continuousOn.comp hβ fun u hu => (hm u hu).1) fun u hu => (HP.maps (hm u hu).1).1) fun u hu => by rw [H.turn s (HP.maps (hm u hu).1).1, HP.comp _ (hm u hu).1, (hm u hu).2]

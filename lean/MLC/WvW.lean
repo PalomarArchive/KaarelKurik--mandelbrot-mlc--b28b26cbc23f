@@ -1,6 +1,7 @@
 module
 
 public import MLC.WvV
+public import MLC.MxB
 
 public section
 
@@ -24,7 +25,7 @@ open MLC.Btt (Rb)
 variable {c : ℂ} {l i : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ}
 
 /-- **off the inner sector and the obstacle: the region or the ray `X₂.1`** -/
-theorem off_out (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
+theorem off_out (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
     (R : Rg2 c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z z' X₂.1 X₂.2) {j : ℕ} (hj : j = 1 ∨ j = 2) {w : ℂ} (hw : w ∉ Gs c l n t t' x i j) (hS : w ∉ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0) :
     w ∈ Rgn c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z' z (X₂.2 - 1) X₂.1 ∨ ∃ s > 0, w = Rb c X₂.1 s := by
   rcases hj with rfl | rfl

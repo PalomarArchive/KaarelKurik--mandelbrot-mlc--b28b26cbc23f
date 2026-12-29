@@ -94,42 +94,41 @@ lemma inj_comp {c : ℂ} {Z : Set ℂ} (hZ : ∀ z ∈ Z, -z ∈ Z) {x : ℂ} (h
   omega
 
 section
-open MLC.Nc (Chain)
-variable {c : ℂ} {N : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ}
+variable {c : ℂ} {P m : ℕ}
 
 /-- what a component of `f^{-M}(Lit)` is mapped to -/
-lemma comp_img (C : Chain c N n t t' ρ y) {M e : ℕ} {x : ℂ} (he : (f c)^[M] x ∈ Bsh c (n (N - 1)) (n N) e) :
-    (f c)^[M] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x = Bsh c (n (N - 1)) (n N) e := by
-  rw [comp_onto (Pseudo.isOpenMap_iter c M) (Pb.proper_iter c M) (Pt.lit_cpt C) (Pt.bsh_lit C _ he), bsh_comp C he]
+lemma comp_img (B : Mx.Blk c P m) {M e : ℕ} {x : ℂ} (he : (f c)^[M] x ∈ Bsh c P m e) :
+    (f c)^[M] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x = Bsh c P m e := by
+  rw [comp_onto (Pseudo.isOpenMap_iter c M) (Pb.proper_iter c M) B.lit_cpt (B.bsh_lit _ he), B.comp he]
 
 /-- **the degree of `f^M` near a component of `f^{-M}(Lit)`** is at most `2^{M/q}` -/
-theorem near_deg (C : Chain c N n t t' ρ y) {M q e : ℕ} (hq0 : 0 < q) (hq : q ∣ n (N - 1)) (hqM : q ∣ M) {x : ℂ} (he : (f c)^[M] x ∈ Bsh c (n (N - 1)) (n N) e) :
-    ∃ O, IsOpen O ∧ connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x ⊆ O ∧ ∀ w, {z ∈ O | (f c)^[M] z = w}.encard ≤ ((2 ^ (M / q) : ℕ) : ℕ∞) := by
-  have : NeZero (n (N - 1)) := ⟨(lvl_facts C).1.ne'⟩
-  obtain ⟨D, G⟩ := cage_chain C
-  have hL := lit_iUnion C
-  have hx : x ∈ (f c)^[M] ⁻¹' Lit c (n N) := Pt.bsh_lit C _ he
-  have hcs : ∀ s, IsCompact ((f c)^[s] ⁻¹' Lit c (n N)) := fun s => by rw [hL]; exact G.cpt_s s
-  have hcc : ∀ s u, IsCompact (connectedComponentIn ((f c)^[s] ⁻¹' Lit c (n N)) u) := fun s u => (hcs s).of_isClosed_subset (Bd.closed_comp (hcs s).isClosed) (connectedComponentIn_subset _ _)
-  have hstep : ∀ k ≤ M, (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x = connectedComponentIn ((f c)^[M - k] ⁻¹' Lit c (n N)) ((f c)^[k] x) := fun k hk => by
-    have e1 : (f c)^[M] ⁻¹' Lit c (n N) = (f c)^[k] ⁻¹' ((f c)^[M - k] ⁻¹' Lit c (n N)) := by rw [← preimage_comp, ← iterate_add, Nat.sub_add_cancel hk]
+theorem near_deg (B : Mx.Blk c P m) {M q e : ℕ} (hq0 : 0 < q) (hq : q ∣ P) (hqM : q ∣ M) {x : ℂ} (he : (f c)^[M] x ∈ Bsh c P m e) :
+    ∃ O, IsOpen O ∧ connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x ⊆ O ∧ ∀ w, {z ∈ O | (f c)^[M] z = w}.encard ≤ ((2 ^ (M / q) : ℕ) : ℕ∞) := by
+  have : NeZero P := ⟨B.pos.ne'⟩
+  obtain ⟨D, G⟩ := B.cage
+  have hL := Mx.lit_union c P m
+  have hx : x ∈ (f c)^[M] ⁻¹' Lit c m := B.bsh_lit _ he
+  have hcs : ∀ s, IsCompact ((f c)^[s] ⁻¹' Lit c m) := fun s => by rw [hL]; exact G.cpt_s s
+  have hcc : ∀ s u, IsCompact (connectedComponentIn ((f c)^[s] ⁻¹' Lit c m) u) := fun s u => (hcs s).of_isClosed_subset (Bd.closed_comp (hcs s).isClosed) (connectedComponentIn_subset _ _)
+  have hstep : ∀ k ≤ M, (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x = connectedComponentIn ((f c)^[M - k] ⁻¹' Lit c m) ((f c)^[k] x) := fun k hk => by
+    have e1 : (f c)^[M] ⁻¹' Lit c m = (f c)^[k] ⁻¹' ((f c)^[M - k] ⁻¹' Lit c m) := by rw [← preimage_comp, ← iterate_add, Nat.sub_add_cancel hk]
     rw [e1] at hx ⊢
     exact comp_onto (Pseudo.isOpenMap_iter c k) (Pb.proper_iter c k) (hcs _) hx
-  have hinj : ∀ k < M, (0 : ℂ) ∉ (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x → InjOn (f c) ((f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x) := fun k hk h0 => by
+  have hinj : ∀ k < M, (0 : ℂ) ∉ (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x → InjOn (f c) ((f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x) := fun k hk h0 => by
     rw [hstep k hk.le] at h0 ⊢
     refine inj_comp (fun z hz => ?_) (hcc _ _) (by rw [hL]; exact comp_full (G.cpt_s _) (G.full_s _) _) h0
     obtain ⟨r, hr⟩ : ∃ r, M - k = r + 1 := ⟨M - k - 1, by omega⟩
     rw [hr, mem_preimage, iterate_succ_apply] at hz ⊢; rwa [f_neg]
-  have hcls : ∀ k < M, (0 : ℂ) ∈ (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n N)) x → k ≡ q - e % q [MOD q] := fun k hk h0 => by
+  have hcls : ∀ k < M, (0 : ℂ) ∈ (f c)^[k] '' connectedComponentIn ((f c)^[M] ⁻¹' Lit c m) x → k ≡ q - e % q [MOD q] := fun k hk h0 => by
     obtain ⟨z, hz, h1⟩ := h0
-    have h2 : (f c)^[M] z ∈ Bsh c (n (N - 1)) (n N) e := comp_img C he ▸ mem_image_of_mem _ hz
-    have h3 : (f c)^[M] z ∈ Bsh c (n (N - 1)) (n N) (0 + (M - k)) := by
-      rw [← bsh_iter C]
-      refine ⟨0, (bsh_zero C 0).2 (Nat.zero_mod _), ?_⟩
+    have h2 : (f c)^[M] z ∈ Bsh c P m e := comp_img B he ▸ mem_image_of_mem _ hz
+    have h3 : (f c)^[M] z ∈ Bsh c P m (0 + (M - k)) := by
+      rw [← B.iter]
+      refine ⟨0, B.zero_mem, ?_⟩
       rw [← h1, ← iterate_add_apply, Nat.sub_add_cancel hk.le]
     have h4 : M - k ≡ e [MOD q] := by
       by_contra h5
-      refine disjoint_left.1 (bsh_disj C (i := 0 + (M - k)) (j := e) fun h6 => h5 ?_) h3 h2
+      refine disjoint_left.1 (B.disj (i := 0 + (M - k)) (j := e) fun h6 => h5 ?_) h3 h2
       rw [zero_add] at h6; exact Nat.ModEq.of_dvd hq h6
     have h6 : M ≡ k + e [MOD q] := by have := h4.add_left k; rwa [Nat.add_sub_cancel' hk.le] at this
     have h7 : k + e ≡ (q - e % q) + e [MOD q] := by

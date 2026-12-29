@@ -2,6 +2,7 @@ module
 
 public import MLC.WvU
 public import MLC.WvT
+public import MLC.MxB
 
 public section
 
@@ -83,21 +84,21 @@ section
 variable {b : ℕ} {c : ℂ} {l i : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ}
 
 /-- **(a)** the obstacle with the two rays -/
-theorem ss_rg2 (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (lt : X₂.1 < X₂.2) (lt1 : X₂.2 < X₂.1 + 1) {z z' : ℂ}
+theorem ss_rg2 (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (lt : X₂.1 < X₂.2) (lt1 : X₂.2 < X₂.1 + 1) {z z' : ℂ}
     (hz : z ∈ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0) (hz' : z' ∈ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0) (lz : Ld (Rb c) X₂.1 z) (lz' : Ld (Rb c) X₂.2 z') : Rg2 c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z z' X₂.1 X₂.2 := by
   have L := S.lv l hl (by omega)
   obtain ⟨h1, h2, h3, h4, -⟩ := obst (nst_cut S (by omega) (by omega)) hl C i hi (l + 1) (Or.inl rfl) 0 _ rfl
   exact ⟨L.hc, h1, h2.isPreconnected, h3, h4.trans (by rintro _ ⟨w, hw, rfl⟩; exact L.dyn.mem_iter (L.I.sub hw) i), hz, hz', lz, lz', lt, lt1⟩
 
 /-- **(b)** the obstacle is in the flower -/
-theorem ss_flower (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 ⊆ Bsh c (n l) (n (l + 1)) (i + 1) := by
+theorem ss_flower (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 ⊆ Bsh c (n l) (n (l + 1)) (i + 1) := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   have hq := (Nat.mul_div_cancel' (S.dvd l (by omega))).symm
   rw [Hx.bsh_fr (q := n (l + 1) / n l) hq hi, ob_eq Hx]
   exact image_mono (Hx.obs0_fr hq)
 
 /-- **(b)** the obstacle is in the island of time 1 -/
-theorem ss_isl (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 ⊆ Il c (n l) (n (l + 1)) (K l) i 1 := fun z hz => by
+theorem ss_isl (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 ⊆ Il c (n l) (n (l + 1)) (K l) i 1 := fun z hz => by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   have hq := (Nat.mul_div_cancel' (S.dvd l (by omega))).symm
   obtain ⟨h1, w, hw, e⟩ := ob_pet S hl C hi (Or.inl rfl) one_pos hz
@@ -106,16 +107,16 @@ theorem ss_isl (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t
   exact mem_image_of_mem _ (Hx.K₂Fr hq hw)
 
 /-- the point `f^i (x 1)` is in the obstacle -/
-theorem x1_ss (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) : (f c)^[i] (x 1) ∈ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 := by
+theorem x1_ss (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) : (f c)^[i] (x 1) ∈ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   rw [ob_eq Hx]; exact mem_image_of_mem _ Hx.x1_obs
 
 /-- **(d)** the ray `e1` of the place 1 ends in the flower -/
-theorem e1_land (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Ld (Rb c) (e1 l n t t' i 1) ((f c)^[i] (x 1)) ∧ (f c)^[i] (x 1) ∈ Bsh c (n l) (n (l + 1)) (i + 1) :=
+theorem e1_land (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Ld (Rb c) (e1 l n t t' i 1) ((f c)^[i] (x 1)) ∧ (f c)^[i] (x 1) ∈ Bsh c (n l) (n (l + 1)) (i + 1) :=
   ⟨((cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C).gi_ld i 1).2.1, ss_flower S hl C hi (x1_ss S hl C)⟩
 
 /-- **(d) at the place 2**: the ray `e1` ends in the island, off the obstacle -/
-theorem x2_land (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Ld (Rb c) (e1 l n t t' i 2) ((f c)^[i] (x 2)) ∧ (f c)^[i] (x 2) ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧
+theorem x2_land (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Ld (Rb c) (e1 l n t t' i 2) ((f c)^[i] (x 2)) ∧ (f c)^[i] (x 2) ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧
     (f c)^[i] (x 2) ∉ (f c)^[i] '' Ob c l n t t' K x (l + 1) 0 := by
   have S₂ := nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)
   have Hx := cx_of S₂ hl C
@@ -125,11 +126,11 @@ theorem x2_land (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n 
   exact connectedComponentIn_subset _ _ (Hx.cl_gi hi 1 (h3 h)) (Or.inl (Or.inl rfl))
 
 /-- **(e)** the island is a full continuum over the flower -/
-theorem isl_facts (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : IsCompact (Il c (n l) (n (l + 1)) (K l) i 1) ∧ IsConnected (Il c (n l) (n (l + 1)) (K l) i 1) ∧
+theorem isl_facts (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : IsCompact (Il c (n l) (n (l + 1)) (K l) i 1) ∧ IsConnected (Il c (n l) (n (l + 1)) (K l) i 1) ∧
     IsPreconnected (Il c (n l) (n (l + 1)) (K l) i 1)ᶜ ∧ (Il c (n l) (n (l + 1)) (K l) i 1).Nontrivial ∧ Il c (n l) (n (l + 1)) (K l) i 1 ⊆ fill c ∧ Il c (n l) (n (l + 1)) (K l) i 1 ⊆ (f c)^[1 * n l] ⁻¹' Bsh c (n l) (n (l + 1)) (i + 1) := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   have hq := (Nat.mul_div_cancel' (S.dvd l (by omega))).symm
-  have hC := H.ch (l + 1) (by omega)
+  have hC := H.ch (l + 1) (by omega) (by omega)
   obtain ⟨h1, h2, h3⟩ := Hx.isl_conn hq hi 1
   refine ⟨h1, h2, Hx.isl_full hq hi 1 (lit_full hC) (_root_.MLC.Pt.lit_cpt hC), ?_, h3, fun z hz => hz.2⟩
   obtain ⟨Φ, b, ε, N, X⟩ := Hx.ctx
@@ -137,7 +138,7 @@ theorem isl_facts (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (h
   exact ⟨_, h4 0 (by omega), _, h4 1 (by omega), fun h => by have := Hx.inj (X.inj_i hi (K_clos Hx.L (Hx.mem 0)) (K_clos Hx.L (Hx.mem 1)) h); omega⟩
 
 /-- **(f)** two different rays of the island have one image under `f^{n l}` -/
-theorem two_rays (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : ∃ α₀ α₁ p₀ p₁, p₀ ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧ p₁ ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧ Ld (Rb c) α₀ p₀ ∧ Ld (Rb c) α₁ p₁ ∧
+theorem two_rays (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : ∃ α₀ α₁ p₀ p₁, p₀ ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧ p₁ ∈ Il c (n l) (n (l + 1)) (K l) i 1 ∧ Ld (Rb c) α₀ p₀ ∧ Ld (Rb c) α₁ p₁ ∧
     (∀ k : ℤ, α₁ ≠ α₀ + k) ∧ ∃ k : ℤ, 2 ^ (1 * n l) * α₁ = 2 ^ (1 * n l) * α₀ + k := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   have hq := (Nat.mul_div_cancel' (S.dvd l (by omega))).symm
@@ -157,7 +158,7 @@ theorem two_rays (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n
     linear_combination 2 ^ i * hB (hh (t l) (2 * n l) (t' (l + 1))) - 2 ^ i * hA (hh (t l) (2 * n l) (t' (l + 1)))
 
 /-- **The order of the angles.** For `q = 2` the first inequality can be an equality. -/
-theorem x2_ord (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) :
+theorem x2_ord (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) :
     e1 l n t t' i 1 ≤ 2 ^ i * hh (t l) (n l) (t (l + 1)) ∧ X₂.2 < e2 l n t t' i 1 ∧ e1 l n t t' i 1 < e2 l n t t' i 1 ∧ e2 l n t t' i 1 < e1 l n t t' i 1 + 1 := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   have p : (0 : ℝ) < 2 ^ i := by positivity
@@ -170,7 +171,7 @@ theorem x2_ord (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t
   exact ⟨o, by linarith, by linarith, by linarith⟩
 
 /-- **(c) What is not in the sector is in the region outside the two rays.** -/
-theorem outside (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
+theorem outside (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
     (R : Rg2 c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z z' X₂.1 X₂.2) {w : ℂ} (hw : w ∉ Gs c l n t t' x i 1) (hw1 : w ≠ (f c)^[i] (x 1)) (hw2 : e1 l n t t' i 1 < X₂.1 ∨ w ∉ ry (Rb c) ((f c)^[i] (x 1)) (e1 l n t t' i 1)) :
     w ∈ Rgn c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z' z (X₂.2 - 1) X₂.1 := by
   have S₂ := nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)
@@ -244,7 +245,7 @@ theorem outside (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n 
   exact isPreconnected_connectedComponentIn.subset_connectedComponentIn (hθ.2 1 one_pos) hsub (mem_connectedComponentIn (F := Fᶜ) hwF)
 
 /-- **(c) at the place 2**: there is no exception. -/
-theorem outside₂ (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
+theorem outside₂ (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {X₂ : ℝ × ℝ} (h1 : 2 ^ i * hh (t l) (n l) (t (l + 1)) ≤ X₂.1) (h2 : X₂.2 ≤ 2 ^ i * hh (t l) (n l) (t' (l + 1))) {z z' : ℂ}
     (R : Rg2 c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z z' X₂.1 X₂.2) : (Gs c l n t t' x i 2)ᶜ ⊆ Rgn c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z' z (X₂.2 - 1) X₂.1 := fun w hw => by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   obtain ⟨-, -, o3, o4⟩ := x2_ord S hl C hi h2

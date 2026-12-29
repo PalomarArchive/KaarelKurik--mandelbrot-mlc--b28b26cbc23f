@@ -3,6 +3,7 @@ module
 public import MLC.WvE
 public import MLC.WxA
 public import MLC.WvJ
+public import MLC.MxB
 
 @[expose] public section
 
@@ -30,7 +31,7 @@ def IsT (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (l
   (k = l + 1 ∧ M = n (l - 1) ∨ k = l + 2 ∧ M = n (l + 1)) ∧ (i₀ + 1) % n (l - 1) = a % n (l - 1) ∧ T = Tre c (n k) (t k) (t' k) (y k) (y' k) M i₀ (Bsh c (n (l - 1)) (n l) a)
 
 /-- **C2 = W5, the Wave Lemma** ([W], Theorem B), in the bounded tower only. `N = 2 n k / n (l-1) ≤ 2 b³`. -/
-def WaveLem : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y y' : ℕ → ℂ) (K : ℕ → Set ℂ), Lvs b c n t t' ρ y → ∀ l a, 1 ≤ l → Nst c (l + 3) n t t' y y' K →
+def WaveLem : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y y' : ℕ → ℂ) (K : ℕ → Set ℂ) l a, Lvm b c (l + 1) n t t' ρ y → 1 ≤ l → Nsw c (l + 1) (l + 3) n t t' y y' K →
   ∀ U Y pr fs is, Low c n l a U Y pr fs is → ∀ k M i₀ T, IsT c n t t' y y' l a k M i₀ T → ∀ h Q, AC (Y 0 ∩ pr 0 ⁻¹' T) (U 0 \ (Y 0 ∩ pr 0 ⁻¹' T)) Q h →
   ∀ i < n k, i % M = i₀ % M → ∀ d u v, Rm c (pr 0) Q h (sd (n k) (t k) (t' k) i d).2 u → Rm c (pr 0) Q h (sd (n k) (t k) (t' k) i d).1 v → u < v → v < u + 1 →
   ∀ w, Wat c n (l - 1) w → om h u v ≤ ENNReal.ofReal (2 ^ (2 * (n k / n (l - 1)) + 1) * w + 24 * (2 * (n k / n (l - 1)) : ℕ) + 52)

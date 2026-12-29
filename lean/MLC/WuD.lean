@@ -28,16 +28,16 @@ variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ 
   {h : ZMod p → ℝ} {P : ZMod p → ℂ → ℂ}
 
 /-- the bushes of level `l` in the base -/
-lemma bsh_pr_base (H : Lvs b c n t t' ρ y) (hJ : J ≤ l + 1) (i : ℕ) : Bsh c (n l) (n (l + 1)) i ⊆ Base c n J := fun z hz => by
-  have Cl := H.ch (l + 1) (by omega)
+lemma bsh_pr_base (H : Lvm b c (l + 1) n t t' ρ y) (hJ : J ≤ l + 1) (i : ℕ) : Bsh c (n l) (n (l + 1)) i ⊆ Base c n J := fun z hz => by
+  have Cl := H.ch (l + 1) (by omega) (by omega)
   have := Pt.bsh_lit Cl i (by simpa using hz)
   exact lit_base H hJ this
 
 /-- **the flower `e` of the tower lies over the component of the base at `0`** -/
-theorem bsh_yk (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) {h₀ : ℝ} {P₀ E₀ : ℂ → ℂ}
+theorem bsh_yk (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) {h₀ : ℝ} {P₀ E₀ : ℂ → ℂ}
     (F : Filled (Uk (f c)^[n (J - 1)] (Om c 0) 0) (Kk (f c)^[n (J - 1)] (Base c n J) 0) (Yk (f c)^[n (J - 1)] (Base c n J) 0 0) h₀ P₀ (U 0) (Y 0) (pr 0) E₀) (e : ZMod p) :
     Bsh c (n l) (n (l + 1)) (n (J - 1) * e.val) ⊆ pr 0 '' C 0 e := fun q hq => by
-  have Cl := H.ch (l + 1) (by omega)
+  have Cl := H.ch (l + 1) (by omega) (by omega)
   have hc : IsConnected (Bsh c (n l) (n (l + 1)) (n (J - 1) * e.val)) := by simpa using (bsh_cont Cl (n (J - 1) * e.val)).2.1
   obtain ⟨w, hw⟩ := ((Z.tower.holes 0).nontriv e).nonempty
   have hw' := hw
@@ -52,12 +52,12 @@ theorem bsh_yk (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) 
   exact ⟨w₀, by rw [Z.fl]; exact ⟨hw₀, by rw [mem_preimage, e₀]; exact hq⟩, e₀⟩
 
 /-- **A ray that lands on the flower `e` has a mark** in the strip of `e`. -/
-theorem ray_mark (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (hA : ∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)) (e : ZMod p)
+theorem ray_mark (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (hA : ∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)) (e : ZMod p)
     {θ : ℝ} {q : ℂ} (hq : q ∈ Bsh c (n l) (n (l + 1)) (n (J - 1) * e.val)) (lq : Ld (Rb c) θ q) :
     ∃ x : ℝ, Rm c (pr 0) (P e) (h e) θ x ∧ ∃ w₀ ∈ C 0 e, pr 0 w₀ = q ∧ ∃ ε > 0, ∃ g : ℝ → ℂ, ContinuousOn g (Ioo 0 ε) ∧ (∀ s ∈ Ioo 0 ε, g s ∈ S (h e) ∧ pr 0 (P e (g s)) = Rb c θ s) ∧
       Tendsto g (𝓝[>] 0) (𝓝 (x : ℂ)) ∧ Tendsto (fun s => P e (g s)) (𝓝[>] 0) (𝓝 w₀) := by
   have X := dynM H.mem
-  have Cl := H.ch (l + 1) (by omega)
+  have Cl := H.ch (l + 1) (by omega) (by omega)
   obtain ⟨h₀, P₀, E₀, F⟩ := Z.proj.cover 0
   obtain ⟨w₀, hw₀, e₀⟩ := bsh_yk H Z F e hq
   have hwY : w₀ ∈ Y 0 := by have := hw₀; rw [Z.fl] at this; exact this.1

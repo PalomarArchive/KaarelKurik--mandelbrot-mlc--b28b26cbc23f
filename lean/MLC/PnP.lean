@@ -68,7 +68,7 @@ end
 
 /-- **What (AL) takes from the markings of a tower.** `d` has the levels `n'`, and `p = n' (N - 1)`, `q p = n' N`. The nest is the one of `nestEx`; the little sets are `lvl d p i = {G = 0} ∩ f^i (K_p)`. -/
 structure Marks (b : ℕ) (d : ℂ) (N : ℕ) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ) (p q : ℕ) [NeZero p] [NeZero q] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (fs is : ℕ → ℂ → ℂ) (θ : Pt p q → ℝ) (Θs : ℕ → ℂ → ℂ) : Prop where
-  lvs : Lvs b d n' s s' σ v
+  lvs : Lvm b d N n' s s' σ v
   two_le : 2 ≤ N
   per : p = n' (N - 1)
   top : q * p = n' N
@@ -103,7 +103,7 @@ theorem cov_ft {p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C : ℕ → ZMod p �
   ext z; exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, (hMs h.2).2⟩, h.2⟩⟩
 
 /-- **T14.** Every `Stage` has markings. -/
-theorem stage_marks {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} (H : Lvs b c n t t' ρ y) {J l p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
+theorem stage_marks {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] (H : Lvm b c (l + 1) n t t' ρ y) {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
     (S : Stage c n J l p U C L Y pr fs is) : ∃ (d : ℂ) (N : ℕ) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ) (q : ℕ) (_ : NeZero q) (θ : Pt p q → ℝ) (Θs : ℕ → ℂ → ℂ), (∀ k, n (J - 1) * n' k = n (J - 1 + k)) ∧ N = l - (J - 1) + 1 ∧
       Marks b d N n' s s' σ v p q U C L fs is θ Θs := by
   obtain ⟨d, n', s, s', σ, v, V, Θ₀, H', hn, hp, D⟩ := stage_down H S
@@ -113,7 +113,7 @@ theorem stage_marks {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {
   set N := l - (J - 1) + 1 with hN
   have N2 : 2 ≤ N := by have := S.le; omega
   have hp' : p = n' (N - 1) := by rw [hp]; congr 1
-  have Ch := H'.ch N (by omega)
+  have Ch := H'.ch N (by omega) le_rfl
   have p0 : 0 < p := Nat.pos_of_ne_zero (NeZero.ne p)
   -- the number of petals
   obtain ⟨q, hq⟩ : p ∣ n' N := by rw [hp']; exact H'.dvd (Nat.sub_le _ _)

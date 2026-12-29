@@ -3,6 +3,7 @@ module
 public import MLC.WyK
 public import MLC.WzC
 public import MLC.WyJ
+public import MLC.MxB
 
 @[expose] public section
 
@@ -23,12 +24,12 @@ open MLC.Funnel MLC.Tw MLC.Fl MLC.CoverFacts MLC.CanonProof MLC.Delay MLC.FinOrb
 section
 variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {l a k M i₀ : ℕ} {T : Set ℂ} {U Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
 
-lemma yk0 (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) {b₀ : ℂ} (hb : b₀ ∈ Bsh c (n (l - 1)) (n l) a) (F : ℂ → ℂ) : Yk F (Lit c (n l)) b₀ 0 = Bsh c (n (l - 1)) (n l) a := by
-  have := bsh_comp (H.ch l h1) hb
+lemma yk0 (H : Lvm b c (l + 1) n t t' ρ y) (h1 : 1 ≤ l) {b₀ : ℂ} (hb : b₀ ∈ Bsh c (n (l - 1)) (n l) a) (F : ℂ → ℂ) : Yk F (Lit c (n l)) b₀ 0 = Bsh c (n (l - 1)) (n l) a := by
+  have := bsh_comp (H.ch l h1 (by omega)) hb
   rw [← this]; rfl
 
 /-- the critical values lie in the tree -/
-lemma hcv_low (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) {b₀ c₀ : ℂ} {p : ℕ} [NeZero p] {C : ZMod p → Set ℂ} (hb : b₀ ∈ Bsh c (n (l - 1)) (n l) a)
+lemma hcv_low (H : Lvm b c (l + 1) n t t' ρ y) (h1 : 1 ≤ l) {b₀ c₀ : ℂ} {p : ℕ} [NeZero p] {C : ZMod p → Set ℂ} (hb : b₀ ∈ Bsh c (n (l - 1)) (n l) a)
     (X : TowerX (f c)^[n (l - 1)] (Om c 0) (Lit c (n l)) b₀ c₀ p C U Y pr fs is) (hcrit : ∀ j, (f c)^[j] c ∈ Bsh c (n (l - 1)) (n l) a → (f c)^[j] c ∈ T) :
     ∀ s, ∀ x ∈ U (s + 1), deriv (fs s) x = 0 → ft fs 0 (s + 1) x ∈ Tn Y pr T 0 := by
   intro s x hx h0
@@ -70,7 +71,7 @@ lemma hcv_low (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) {b₀ c₀ : ℂ} {p : �
   exact hcrit _ (h6 ▸ hB)
 
 /-- the tree is invariant -/
-lemma isT_inv (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) : MapsTo (f c)^[2 * n k] T T := by
+lemma isT_inv (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) : MapsTo (f c)^[2 * n k] T T := by
   obtain ⟨hk, -, rfl⟩ := hT
   have L := S.lv k (by omega) (by omega)
   have hM : n (l - 1) ∣ M ∧ M ∣ n k := by
@@ -80,7 +81,7 @@ lemma isT_inv (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (h1 : 
   intro z ⟨z1, z2⟩
   obtain ⟨q, hq⟩ := hM.2
   refine ⟨?_, fun j i hi hii => ?_⟩
-  · have h2 := Pt.bsh_iter (H.ch l h1) a (2 * n k) ▸ mem_image_of_mem (f c)^[2 * n k] z1
+  · have h2 := Pt.bsh_iter (H.ch l h1 (by omega)) a (2 * n k) ▸ mem_image_of_mem (f c)^[2 * n k] z1
     obtain ⟨r, hr⟩ : n (l - 1) ∣ 2 * n k := (hM.1.trans hM.2).mul_left 2
     rwa [hr, ← bsh_mod, Nat.add_mul_mod_self_left, bsh_mod, ← hr] at h2
   · rw [← iterate_add_apply, show j * M + 2 * n k = (j + 2 * q) * M by rw [hq]; ring]
@@ -118,14 +119,14 @@ structure Big (c : ℂ) (n : ℕ → ℕ) (l k : ℕ) (T : Set ℂ) (U : ℕ →
   per : ∀ x, β (x + 1) = β x + 1
   comm : ∀ z ∈ Funnel.S h', pr 0 (Q (χ z)) = pr N (P z)
 
-theorem low_data (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) (S : Nst c (l + 3) n t t' y y' K) (hL : Low c n l a U Y pr fs is) (hT : IsT c n t t' y y' l a k M i₀ T)
+theorem low_data (H : Lvm b c (l + 1) n t t' ρ y) (h1 : 1 ≤ l) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hL : Low c n l a U Y pr fs is) (hT : IsT c n t t' y y' l a k M i₀ T)
     {h : ℝ} {Q : ℂ → ℂ} (hQ : AC (Tn Y pr T 0) (U 0 \ Tn Y pr T 0) Q h) :
     Dsk c (U 0) (pr 0) (Tn Y pr T 0) Q h ∧ ∃ (e : ℕ) (E P χ : ℂ → ℂ) (h' : ℝ) (β : ℝ ≃o ℝ), Big c n l k T U pr fs Q h (2 * (n k / n (l - 1))) e (Pre U fs (Tn Y pr T 0) (2 * (n k / n (l - 1)))) (Tn Y pr T (2 * (n k / n (l - 1)))) E P χ h' β := by
   obtain ⟨t1, t2, t3, t4, t5, t6⟩ := isT_facts H S h1 hT
   obtain ⟨b₀, c₀, p, hp, C, hb, X⟩ := hL
   have Tw := X.tower
   have y0 := yk0 H h1 hb (f c)^[n (l - 1)]
-  have Cl := H.ch l h1
+  have Cl := H.ch l h1 (by omega)
   have hB : MapsTo (f c)^[n (l - 1)] (Lit c (n l)) (Lit c (n l)) := fun z hz => Pt.lit_inv Cl _ hz
   have hTY : T ⊆ Yk (f c)^[n (l - 1)] (Lit c (n l)) b₀ 0 := y0 ▸ t5
   have hcv := hcv_low H h1 hb X t6

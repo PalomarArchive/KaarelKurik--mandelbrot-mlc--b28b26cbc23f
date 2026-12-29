@@ -124,12 +124,12 @@ lemma Two.opn (h0 : ∀ z ∈ S m, E' z ≠ F x₀) (ho : ∀ O ⊆ S m, IsOpen 
 end Two
 
 section Steps
-variable {F : ℂ → ℂ} {x₀ : ℂ} (B : Double F x₀) {K₁ K₂ Y : Set ℂ} {E' : ℂ → ℂ} {m : ℝ} (T : TM K₂ Y E' m)
+variable {F : ℂ → ℂ} {x₀ : ℂ} (B : Double F x₀) {K₁ K₂ Y Y' : Set ℂ} {E' : ℂ → ℂ} {m : ℝ} (T : TM K₂ Y' E' m)
 include B T
 
-/-- **The step away from the critical point** -/
+/-- **The step away from the critical point**, from a domain `Y'` to a domain `Y` which contains its preimage -/
 theorem stepOne (hK₁ : IsCompact K₁) (hK₂ : IsClosed K₂) (hmap : ∀ u ∈ K₁, F u ∈ K₂) (hsur : ∀ y ∈ K₂, ∃ u ∈ K₁, F u = y) (hinj : InjOn F K₁) (hx : x₀ ∉ K₁)
-    (hback : ∀ u, F u ∈ Y → u ∈ Y) (hcv : F x₀ ∉ Y) : ∃ E, TM K₁ Y E m ∧ ∀ z ∈ S m, F (E z) = E' z := by
+    (hback : ∀ u, F u ∈ Y' → u ∈ Y) (hcv : F x₀ ∉ Y') : ∃ E, TM K₁ Y E m ∧ ∀ z ∈ S m, F (E z) = E' z := by
   have hF := dbl_cont B
   have h0 : ∀ z ∈ S m, E' z ≠ F x₀ := fun z hz h => hcv (h ▸ T.maps hz)
   -- a neighborhood of `K₁` on which `F` is injective
@@ -193,8 +193,8 @@ theorem stepOne (hK₁ : IsCompact K₁) (hK₂ : IsClosed K₂) (hmap : ∀ u �
     exact ⟨v, hv, hvt.trans_le (min_le_left _ _), o4 (hEO v hvμ) hu.2 (by rw [Tw.e v hv, h1])⟩
 
 /-- **The step at the critical point**: the double cover -/
-theorem stepTwo {P : ℂ → ℂ} {h : ℝ} (A : AC K₁ Y P h) (hd₁ : Disjoint K₁ Y) (hd₂ : Disjoint K₂ Y) (hmap : ∀ u ∈ K₁, F u ∈ K₂) (hpre : ∀ u, F u ∈ K₂ → u ∈ K₁)
-    (hback : ∀ u, F u ∈ Y → u ∈ Y) (hcv : F x₀ ∉ Y) : ∃ E, TM K₁ Y E (m / 2) ∧ ∀ z ∈ S (m / 2), F (E z) = E' (2 * z) := by
+theorem stepTwo {P : ℂ → ℂ} {h : ℝ} (A : AC K₁ Y P h) (hd₁ : Disjoint K₁ Y) (hd₂ : Disjoint K₂ Y') (hmap : ∀ u ∈ K₁, F u ∈ K₂) (hpre : ∀ u, F u ∈ K₂ → u ∈ K₁)
+    (hback : ∀ u, F u ∈ Y' → u ∈ Y) (hcv : F x₀ ∉ Y') : ∃ E, TM K₁ Y E (m / 2) ∧ ∀ z ∈ S (m / 2), F (E z) = E' (2 * z) := by
   have hF := dbl_cont B
   have h0 : ∀ z ∈ S m, E' z ≠ F x₀ := fun z hz h => hcv (h ▸ T.maps hz)
   have hm := T.m_pos

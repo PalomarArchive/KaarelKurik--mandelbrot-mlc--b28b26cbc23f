@@ -68,7 +68,7 @@ theorem towerX_of {F : ℂ → ℂ} {V 𝔅 : Set ℂ} {b₀ c₀ : ℂ} (B : Bu
 /-! ## 2. The base of a stage -/
 
 section
-variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} (H : Lvs b c n t t' ρ y) {J l p : ℕ} [NeZero p]
+variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] (H : Lvm b c (l + 1) n t t' ρ y)
 include H
 
 lemma kn_one : Kn c 1 = {z | Gr c z = 0} := by
@@ -98,8 +98,8 @@ theorem base_facts (hl : J ≤ l) (hp : p * n (J - 1) = n l) {d : ℂ} {n' : ℕ
     obtain ⟨a, -, hu⟩ := mem_bsh.1 hu
     exact hin (l + 1) (by omega) a (by rwa [e, one_mul])
   · have hB : Base c n J = PBw.Lit c (n J) := by rw [Base, ite_eq_right (by omega)]
-    have C := H.ch (l + 1) (by omega)
-    have CJ := H.ch J hJ
+    have C := H.ch (l + 1) (by omega) le_rfl
+    have CJ := H.ch J hJ (by omega)
     rw [hB]
     refine ⟨bush_chain CJ, ?_, fun i => (flowers_chain C hJ (by omega) hp).sub i, fun i => (petals_bush C hJ (by omega) hp).sub' i⟩
     rw [yk_chain CJ]
@@ -138,7 +138,7 @@ theorem stage_towerX {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y
   obtain ⟨B, -, h2, -⟩ := base_facts H S.le S.per X hn
   have hT := S.tower
   rw [show C = fun k i => Y k ∩ pr k ⁻¹' Bsh c (n l) (n (l + 1)) (n (J - 1) * i.val) from funext₂ S.fl] at hT
-  exact towerX_of B hT S.proj h2 ((bsh_zero (H.ch (l + 1) (by omega)) _).2 (by simp))
+  exact towerX_of B hT S.proj h2 ((bsh_zero (H.ch (l + 1) (by omega) le_rfl) _).2 (by simp))
 end
 
 /-! ## 3. The conjugacy -/
@@ -159,10 +159,11 @@ structure Down (d : ℂ) (p m : ℕ) (U : ℕ → Set ℂ) (C L : ℕ → ZMod p
   full : IsPreconnected (is 0 '' Y 1)ᶜ
 
 /-- **A6e, part 2.** For every `Stage`: the levels of the renormalized parameter `d`, and the conjugacy at the level `0` of the tower. `p` is the period of level `l - (J - 1)` of `d`. -/
-theorem stage_down {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} (H : Lvs b c n t t' ρ y) {J l p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
+theorem stage_down {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] (H : Lvm b c (l + 1) n t t' ρ y) {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
     (S : Stage c n J l p U C L Y pr fs is) : ∃ (d : ℂ) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ) (V : Set ℂ) (Θ₀ : ℂ → ℂ),
-      Lvs b d n' s s' σ v ∧ (∀ k, n (J - 1) * n' k = n (J - 1 + k)) ∧ p = n' (l - (J - 1)) ∧ Down d p (n' (l - (J - 1) + 1)) U C L Y fs is V Θ₀ := by
+      Lvm b d (l - (J - 1) + 1) n' s s' σ v ∧ (∀ k, n (J - 1) * n' k = n (J - 1 + k)) ∧ p = n' (l - (J - 1)) ∧ Down d p (n' (l - (J - 1) + 1)) U C L Y fs is V Θ₀ := by
   obtain ⟨⟨d, hdM⟩, n', s, s', σ, v, H', hn, hd⟩ := lvs_shift H (J - 1)
+  replace H' := H'.cut (L' := l - (J - 1) + 1) (by have := S.le; omega)
   obtain ⟨N, ψ, X⟩ := lvs_conj H (J - 1) hd H'
   obtain ⟨B, b1', -, b3⟩ := base_facts H S.le S.per X hn
   have T := stage_towerX H S

@@ -24,21 +24,31 @@ open MLC.Prim (fill)
 lemma iter_cont2 (n : ℕ) {S : Set ℂ} {p : ℂ → ℂ} (hp : ContinuousOn p S) : ContinuousOn (fun c => (f c)^[n] (p c)) S :=
   (continuous_iff_continuousAt.2 fun x => (iter_an n x).continuousAt).comp_continuousOn (f := fun c => (c, p c)) (continuousOn_id.prodMk hp)
 
+/-- the union of the closures of the pieces of depth `m` of the points of `F` -/
+def Kp (Θ : Finset ℝ) (m : ℕ) (d : ℂ) (F : Set ℂ) : Set ℂ := ⋃ x ∈ F, closure (P Θ m d x)
+
+lemma mem_Kp {Θ : Finset ℝ} {m : ℕ} {d : ℂ} {F : Set ℂ} {y : ℂ} : y ∈ Kp Θ m d F ↔ ∃ x ∈ F, y ∈ closure (P Θ m d x) := by simp [Kp]
+
+lemma Kp_closed {Θ : Finset ℝ} {m : ℕ} {d : ℂ} {F : Set ℂ} (hF : F.Finite) : IsClosed (Kp Θ m d F) := hF.isClosed_biUnion fun _ _ => isClosed_closure
+
 /-- the stage of the time `k` -/
-structure Stg (Θ : Finset ℝ) (W : Set ℂ) (α : ℂ → ℂ) (d : ℂ) (n r k : ℕ) (ψ : ℂ → ℂ) (N : Transport.Motion) : Prop where
+structure Stg (Θ : Finset ℝ) (W : Set ℂ) (α : ℂ → ℂ) (d : ℂ) (n r k : ℕ) (F : Set ℂ) (ψ : ℂ → ℂ) (N : Transport.Motion) : Prop where
   B : Base Θ W α
   hd : d ∈ W
   hm : d ∈ Mrep
-  unb : ∀ i < k, (0 : ℂ) ∉ (f d)^[i] '' (P Θ (n + k) d d \ P Θ (n + r + k) d d)
-  tame : ∀ i, i + 1 < r → (0 : ℂ) ∉ (f d)^[i] '' P Θ (n + k) d d
+  fin : F.Finite
+  fil : ∀ q ∈ F, Gr d q < (1 / 2) ^ (n + r)
+  /-- `f^{k-j}(d)`, a critical value of `f^k` on `P_{n+k}(d)`, is in a piece of `F` -/
+  unb : ∀ j, 1 ≤ j → r ≤ j → j ≤ k → d ∈ P Θ (n + k - j) d ((f d)^[j] d) → ∃ x ∈ F, (f d)^[k - j] d ∈ P Θ (n + r) d x
+  tame : ∀ j, 1 ≤ j → j < r → j ≤ k → d ∉ P Θ (n + k - j) d ((f d)^[j] d)
   cl : closure (Q Θ W (n + k) d) ⊆ Q Θ W (n + r) d
   X : Ext Θ α (Q Θ W (n + r) d) d (n + r + 1) ψ N
 
 /-- the ring in the plane of `f_d` -/
-def Rg (Θ : Finset ℝ) (d : ℂ) (n r k : ℕ) : Set ℂ := P Θ n d ((f d)^[k] d) \ closure (P Θ (n + r) d ((f d)^[k] d))
+def Rg (Θ : Finset ℝ) (d : ℂ) (n r k : ℕ) (F : Set ℂ) : Set ℂ := P Θ n d ((f d)^[k] d) \ Kp Θ (n + r) d F
 
 namespace Stg
-variable {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} {d : ℂ} {n r k j : ℕ} {ψ : ℂ → ℂ} {N : Transport.Motion} (T : Stg Θ W α d n r k ψ N)
+variable {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} {d : ℂ} {n r k j : ℕ} {F : Set ℂ} {ψ : ℂ → ℂ} {N : Transport.Motion} (T : Stg Θ W α d n r k F ψ N)
 include T
 
 lemma sub : Q Θ W (n + k) d ⊆ Q Θ W (n + r) d := subset_closure.trans T.cl
@@ -55,7 +65,7 @@ lemma off {x : ℂ} (hx : x ∈ P Θ n d ((f d)^[k] d)) {c : ℂ} (hc : c ∈ Q 
   connectedComponentIn_subset _ _ hx ((T.X.G_iff T.B (Base.Q_W _) hc (by omega)).1 h)
 
 /-- **a lift never meets the critical value** -/
-theorem avoid {x : ℂ} (hx : x ∈ Rg Θ d n r k) (hj : j ≤ k) {Y : ℂ → ℂ} (hY : ContinuousOn Y (Q Θ W (n + k) d)) (hYk : ∀ c ∈ Q Θ W (n + k) d, (f c)^[k - j] (Y c) = N.H (ψ c) x)
+theorem avoid {x : ℂ} (hx : x ∈ Rg Θ d n r k F) (hj : j ≤ k) {Y : ℂ → ℂ} (hY : ContinuousOn Y (Q Θ W (n + k) d)) (hYk : ∀ c ∈ Q Θ W (n + k) d, (f c)^[k - j] (Y c) = N.H (ψ c) x)
     {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (hc₁ : Y c₁ ∈ P Θ (n + k - j) c₁ ((f c₁)^[j] c₁)) :
     (∀ c ∈ Q Θ W (n + k) d, Y c ∈ P Θ (n + k - j) c ((f c)^[j] c)) ∧ (1 ≤ j → ∀ c ∈ Q Θ W (n + k) d, Y c ≠ c) := by
   obtain ⟨ψ', N', X'⟩ := T.B.Q_ext T.hd T.hm (n + k)
@@ -75,42 +85,27 @@ theorem avoid {x : ℂ} (hx : x ∈ Rg Θ d n r k) (hj : j ≤ k) {Y : ℂ → �
   -- the critical value is in the same piece, for all parameters
   have h3 : d ∈ P Θ (n + k - j) d ((f d)^[j] d) :=
     X'.trans_P (p := fun c => c) (q := fun c => (f c)^[j] c) T.B (Base.Q_W _) (by omega) Subset.rfl hVc continuousOn_id (a3 j) (a2 0 _ (by omega)) (a2 j _ (by omega)) hc₂ hdV h2
-  -- so `0` is in the ring of the critical orbit
-  have im : ∀ i ≤ k, ∀ m, (f d)^[i] '' P Θ (m + i) d d = P Θ m d ((f d)^[i] d) := fun i _ m => T.pz.img_iter T.fd T.orb i m
-  have h4 : (0 : ℂ) ∈ (f d)^[j - 1] '' P Θ (n + k) d d := by
-    have := im (j - 1) (by omega) (n + k - j + 1)
-    rw [show n + k - j + 1 + (j - 1) = n + k by omega] at this
-    rw [this, T.pz.P_crit (T.fdi _) (T.orb' _ _), ← Function.iterate_succ_apply' (f d), Nat.succ_eq_add_one, Nat.sub_add_cancel hj1]
-    exact h3
+  -- so `f_d^{k-j}(d)` is in an inner piece
   have h5 : r ≤ j := by
     by_contra h
-    exact T.tame (j - 1) (by omega) h4
-  have h6 : (0 : ℂ) ∈ (f d)^[j - 1] '' P Θ (n + r + k) d d := by
-    obtain ⟨y, hy, hy0⟩ := h4
-    by_contra h
-    exact T.unb (j - 1) (by omega) ⟨y, ⟨hy, fun h' => h ⟨y, h', hy0⟩⟩, hy0⟩
-  have h7 : (f d)^[k - j] d ∈ P Θ (n + r) d ((f d)^[k] d) := by
-    obtain ⟨y, hy, hy0⟩ := h6
-    rw [← im k le_rfl (n + r)]
-    refine ⟨y, hy, ?_⟩
-    rw [show k = k - j + 1 + (j - 1) by omega, Function.iterate_add_apply, hy0, Function.iterate_succ_apply, show k - j + 1 + (j - 1) - j = k - j by omega]
-    simp [f]
+    exact T.tame j hj1 (by omega) hj h3
+  obtain ⟨q, hq, h7⟩ := T.unb j hj1 h5 hj h3
   -- and so is `f_c^{k-j}(c)` in the moving inner piece
   have h8 := T.X.pull_conn (A := G Θ (n + r)) (fun _ hc _ => T.X.G_iff T.B (Base.Q_W _) hc (by omega)) T.sub hVc (a3 (k - j)) (a2 (k - j) _ (by omega)) hdV hc₂
   have h9 := hYk c₂ hc₂
   rw [e] at h9
   rw [h9, Homeomorph.symm_apply_apply, show (N.H (ψ d)).symm ((f d)^[k - j] d) = (f d)^[k - j] d by rw [Homeomorph.symm_apply_eq]; exact (T.X.id_at _).symm] at h8
-  have h10 : P Θ (n + r) d ((f d)^[k] d) = connectedComponentIn (G Θ (n + r) d)ᶜ x := by rw [← h8]; exact connectedComponentIn_eq h7
-  refine hx.2 (subset_closure (h10 ▸ mem_connectedComponentIn fun h => ?_))
+  have h10 : P Θ (n + r) d q = connectedComponentIn (G Θ (n + r) d)ᶜ x := by rw [← h8]; exact connectedComponentIn_eq h7
+  refine hx.2 (mem_Kp.2 ⟨q, hq, subset_closure (h10 ▸ mem_connectedComponentIn fun h => ?_)⟩)
   have h11 := connectedComponentIn_subset _ _ (h8 ▸ mem_connectedComponentIn (T.orb' _ _) : (f d)^[k - j] d ∈ connectedComponentIn (G Θ (n + r) d)ᶜ x)
   rw [connectedComponentIn_eq_empty (show x ∉ (G Θ (n + r) d)ᶜ from fun h' => h' h)] at h8
   exact (h8 ▸ mem_connectedComponentIn (T.orb' (k - j) (n + r)) : (f d)^[k - j] d ∈ (∅ : Set ℂ))
 
 /-- the lifts of a point of the ring over the pieces of `c` -/
-def Lft (_ : Stg Θ W α d n r k ψ N) (x : ℂ) (g : ℂ → ℂ) : Prop :=
+def Lft (_ : Stg Θ W α d n r k F ψ N) (x : ℂ) (g : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ g (Q Θ W (n + k) d) ∧ (∀ c ∈ Q Θ W (n + k) d, (f c)^[k] (g c) = N.H (ψ c) x) ∧ ∀ c ∈ Q Θ W (n + k) d, g c ∈ P Θ (n + k) c c
 
-lemma lft_ne {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g : ℂ → ℂ} (h : T.Lft x g) (hj : 1 ≤ j) (hjk : j ≤ k) {c : ℂ} (hc : c ∈ Q Θ W (n + k) d) : (f c)^[j] (g c) ≠ c := by
+lemma lft_ne {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {g : ℂ → ℂ} (h : T.Lft x g) (hj : 1 ≤ j) (hjk : j ≤ k) {c : ℂ} (hc : c ∈ Q Θ W (n + k) d) : (f c)^[j] (g c) ≠ c := by
   refine (T.avoid hx hjk (Y := fun c => (f c)^[j] (g c)) (iter_cont2 j h.1.continuousOn) (fun c hc => ?_) hc ?_).2 hj c hc
   · rw [← Function.iterate_add_apply, Nat.sub_add_cancel hjk]; exact h.2.1 c hc
   · have h1 := h.2.2 c hc
@@ -124,7 +119,7 @@ lemma lft_ne {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g : ℂ → ℂ} (h : T.Lft x
     exact h2 h1
 
 /-- **uniqueness of the lifts** -/
-theorem uniq {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g g' : ℂ → ℂ} (h : T.Lft x g) (h' : T.Lft x g') {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (e : g c₁ = g' c₁) : EqOn g g' (Q Θ W (n + k) d) := by
+theorem uniq {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {g g' : ℂ → ℂ} (h : T.Lft x g) (h' : T.Lft x g') {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (e : g c₁ = g' c₁) : EqOn g g' (Q Θ W (n + k) d) := by
   have hVc : IsPreconnected (Q Θ W (n + k) d) := isPreconnected_connectedComponentIn
   have key : ∀ i ≤ k, ∀ c ∈ Q Θ W (n + k) d, (f c)^[k - i] (g c) = (f c)^[k - i] (g' c) := fun i => by
     induction i with
@@ -141,7 +136,7 @@ theorem uniq {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g g' : ℂ → ℂ} (h : T.Lf
   simpa using key k le_rfl c hc
 
 /-- **the lifts exist** -/
-theorem exists_lift {x : ℂ} (hx : x ∈ Rg Θ d n r k) {c₁ x₀ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] x₀ = N.H (ψ c₁) x) (hx0 : x₀ ∈ P Θ (n + k) c₁ c₁) : ∃ g, T.Lft x g ∧ g c₁ = x₀ := by
+theorem exists_lift {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {c₁ x₀ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] x₀ = N.H (ψ c₁) x) (hx0 : x₀ ∈ P Θ (n + k) c₁ c₁) : ∃ g, T.Lft x g ∧ g c₁ = x₀ := by
   have hVs := T.B.Q_sc T.hd T.hm (n + k)
   have hVo := T.B.Q_open (d := d) (n + k)
   have hc₁G : c₁ ∉ G Θ (n + k) c₁ := fun h4 => T.B.Q_not T.hd T.hm h1 le_rfl (G_sub_E h4)

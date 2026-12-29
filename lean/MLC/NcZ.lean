@@ -23,20 +23,20 @@ namespace MLC.Nc
 open MLC.StarRot MLC.Prim MLC.Funnel MLC.Surf MLC.CanonProof MLC.Tw MLC.Fl MLC.Pn MLC.Wd MLC.FinOrb MLC.Delay
 
 /-- **The markings of a tower** (T14). `d` is the renormalized parameter of `Fl.stage_down`, `M = l - (J - 1)` the level of the period `p` in its chain. -/
-def MarkS (𝒥 : ℕ → Prop) : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ), Lvs b c n t t' ρ y →
-  ∀ (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is →
-  ∃ (d : ℂ) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ) (M q : ℕ) (_ : NeZero q) (K : Pt p q → Set ℂ) (θ : Pt p q → ℝ) (Θs : ℕ → ℂ → ℂ), Lvs b d n' s s' σ v ∧ 1 ≤ M ∧ p = n' M ∧ q * p = n' (M + 1) ∧
+def MarkS (𝒥 : ℕ → Prop) : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (J l p : ℕ) [NeZero p], Lvm b c (l + 1) n t t' ρ y →
+  ∀ (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is →
+  ∃ (d : ℂ) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ) (M q : ℕ) (_ : NeZero q) (K : Pt p q → Set ℂ) (θ : Pt p q → ℝ) (Θs : ℕ → ℂ → ℂ), Lvm b d (M + 1) n' s s' σ v ∧ 1 ≤ M ∧ p = n' M ∧ q * p = n' (M + 1) ∧
     Nest d (Btt.Rb d) p q K (fun j => (f d)^[(j - 1).val] (v (M + 1))) θ (Cen d (M + 1) v) ∧ (∀ k, Bornology.IsBounded (U k)) ∧
     Pair d (Btt.Rb d) K (fun j => (f d)^[(j - 1).val] (v (M + 1))) θ (U 0) (U 1) (C 0) (C 1) (Θs 0) (Θs 1) (fs 0) (is 0) ∧ (∀ t, Mrk K (U t) (C t) (Θs t)) ∧ (∀ t, Tm d K t (U 0) (U t) (C 0) (Θs 0) (Θs t) (ft fs 0 t)) ∧
     Lvl d (Btt.Rb d) (fun j => (f d)^[(j - 1).val] (v (M + 1))) θ (Cen d (M + 1) v) {z | ∃ i, z = (f d)^[i] (v M)} (Θs 0) (L 0)
 
 /-- all hypotheses on the centers -/
-theorem markEx {𝒥 : ℕ → Prop} (hM : MarkS 𝒥) (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (Hl : Lvs b c n t t' ρ y)
-    (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ) (hJ : 𝒥 J) (S : Stage c n J l p U C L Y pr fs is) :
+theorem markEx {𝒥 : ℕ → Prop} (hM : MarkS 𝒥) (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ)
+    (J l p : ℕ) [NeZero p] (Hl : Lvm b c (l + 1) n t t' ρ y) (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ) (hJ : 𝒥 J) (S : Stage c n J l p U C L Y pr fs is) :
     ∃ (q : ℕ) (_ : NeZero q) (d : ℂ) (r : ℝ → ℝ → ℂ) (K : Pt p q → Set ℂ) (a : ZMod p → ℂ) (θ : Pt p q → ℝ) (Z I : Set ℂ) (Θs : ℕ → ℂ → ℂ) (q₁ t₀ : ℕ), 2 ≤ q ∧ q ≤ b ∧ Nest d r p q K a θ Z ∧ (∀ k, Bornology.IsBounded (U k)) ∧
       Pair d r K a θ (U 0) (U 1) (C 0) (C 1) (Θs 0) (Θs 1) (fs 0) (is 0) ∧ (∀ t, Mrk K (U t) (C t) (Θs t)) ∧ (∀ t, Tm d K t (U 0) (U t) (C 0) (Θs 0) (Θs t) (ft fs 0 t)) ∧ Strs d r a θ Z I b q₁ t₀ ∧ Lvl d r a θ Z I (Θs 0) (L 0) := by
-  obtain ⟨d, n', s, s', σ, v, M, q, _, K, θ, Θs, H', hM1, hp, hq, h1, h2, h3, h4, h5, h6⟩ := hM b c n t t' ρ y Hl J l p U C L Y pr fs is hJ S
-  obtain ⟨t₀, X⟩ := strs_chain (H'.ch (M + 1) (by omega)) (by omega) (fun k _ => H'.le k) (by simpa using hp) h1
+  obtain ⟨d, n', s, s', σ, v, M, q, _, K, θ, Θs, H', hM1, hp, hq, h1, h2, h3, h4, h5, h6⟩ := hM b c n t t' ρ y J l p Hl U C L Y pr fs is hJ S
+  obtain ⟨t₀, X⟩ := strs_chain (H'.ch (M + 1) (by omega) le_rfl) (by omega) (fun k _ => H'.le k) (by simpa using hp) h1
   have hp0 : 0 < p := NeZero.pos p
   have a1 : n' M < n' (M + 1) := H'.mono (Nat.lt_succ_self M)
   have a2 := H'.le M
@@ -56,8 +56,8 @@ theorem sqzEx {𝒥 : ℕ → Prop} (hM : MarkS 𝒥) (hG : Geo₂) : SqzEx 𝒥
   refine ⟨T, fun m => ?_⟩
   set κf : ℕ → ℕ → ℝ := fun p q => if h : p ≠ 0 ∧ q ≠ 0 then (have : NeZero p := ⟨h.1⟩; have : NeZero q := ⟨h.2⟩; massS p q (T * p)).toReal else 0 with hκf
   have κ0 : ∀ p q, 0 ≤ κf p q := fun p q => by simp only [hκf]; split_ifs; exacts [ENNReal.toReal_nonneg, le_rfl]
-  refine ⟨∑ p ∈ Finset.range (b ^ m + 1), ∑ q ∈ Finset.range (b + 1), κf p q, Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ => κ0 p q, fun c n t t' ρ y Hl J l p _ U C L Y pr fs is hJ S hpm h P D E δ₁ K₀ hK R => ?_⟩
-  obtain ⟨q, _, d, r, K, a, θ, Z, I, Θs, q₁, t₀, q2, qb, m1, m2, m3, m4, m5, m6, m7⟩ := markEx hM b c n t t' ρ y Hl J l p U C L Y pr fs is hJ S
+  refine ⟨∑ p ∈ Finset.range (b ^ m + 1), ∑ q ∈ Finset.range (b + 1), κf p q, Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ => κ0 p q, fun c n t t' ρ y J l p _ Hl U C L Y pr fs is hJ S hpm h P D E δ₁ K₀ hK R => ?_⟩
+  obtain ⟨q, _, d, r, K, a, θ, Z, I, Θs, q₁, t₀, q2, qb, m1, m2, m3, m4, m5, m6, m7⟩ := markEx hM b c n t t' ρ y J l p Hl U C L Y pr fs is hJ S
   have hr : ∀ a, ∃ b : CanonProof.Arc P h, Is E b (a, true) ∧ Rect b (D.XH a) (E.Φ (a, true)) := fun a => by
     obtain ⟨b, -, -, h1, h2⟩ := rect_of_listed R.listed R.pos (a, true); exact ⟨b, h1, h2⟩
   choose A a1 a2 using hr

@@ -7,7 +7,7 @@ public import MLC.WdH
 /-!
 # The renormalized parameter and its levels
 
-`notes-review/Bounds-blueprint.md`, package A6e, part 2, first half. `c` has the levels `n 0 = 1 < n 1 < …` (`Wd.Lvs`), and `d` is the class of the renormalization of period `n j`.
+`notes-review/Bounds-blueprint.md`, package A6e, part 2, first half. `c` has the levels `n 0 = 1 < n 1 < …` (`Wd.Lvm`), and `d` is the class of the renormalization of period `n j`.
 
 * `lvs_shift`: **`d` has the levels `n (j + k) / n j`**. `d` is taken from the tuning maps: `c = τ(d)`, `τ` = the composition of the first `j` letters of the itinerary of `c`; so the itinerary of `d` is the shifted one, and `HRes c (n j) d` is `Tn.dht`.
 * `lvs_dat`: the hybrid conjugacy `ψ` of `f_c^{n j}` near `Kn c (n j)` to `f_d`.
@@ -35,7 +35,7 @@ lemma hres_one {c : ℂ} (hc : c ∈ M) : HRes c 1 ⟨c, hc⟩ :=
 lemma lvl_shift (T : TuningData) (l : ℕ → T.P) (j k : ℕ) : T.lvlPeriod l (j + k) = T.lvlPeriod l j * T.lvlPeriod (fun i => l (j + i)) k := Finset.prod_range_add _ _ _
 
 /-- **The levels of the renormalized parameter.** -/
-theorem lvs_shift (H : Lvs b c n t t' ρ y) (j : ℕ) : ∃ (d : M) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ), Lvs b d n' s s' σ v ∧ (∀ k, n j * n' k = n (j + k)) ∧ HRes c (n j) d := by
+theorem lvs_shift {L₀ : ℕ} (H : Lvm b c L₀ n t t' ρ y) (j : ℕ) : ∃ (d : M) (n' : ℕ → ℕ) (s s' : ℕ → ℝ) (σ v : ℕ → ℂ), Lvm b d (L₀ - j) n' s s' σ v ∧ (∀ k, n j * n' k = n (j + k)) ∧ HRes c (n j) d := by
   have S := Tn.sys Tn.dht
   have L := Ck.out.ren
   have hinf : (renPeriods c).Infinite := by rw [H.per]; exact infinite_range_of_injective (H.mono.injective.comp (add_left_injective 1))
@@ -49,13 +49,12 @@ theorem lvs_shift (H : Lvs b c n t t' ρ y) (j : ℕ) : ∃ (d : M) (n' : ℕ �
     · have h1 : (fun k => n (k + 1)) = fun k => (𝕋).lvlPeriod l (k + 1) :=
         (StrictMono.range_inj_of_wellFoundedLT (H.mono.comp fun _ _ h => Nat.succ_lt_succ h) (hlm.comp fun _ _ h => Nat.succ_lt_succ h)).1 (H.per.symm.trans (Ck.periods_eq hl))
       exact congrFun h1 k
-  have hsat : ∀ k, (𝕋).satellite (l k) := fun k => by
-    have C := H.ch (k + 1) (by omega)
-    obtain ⟨k', e, -, h1⟩ := Wr.level_of S Tn.dht L hl (C.po k (by omega)) (C.mem k (by omega)).1
+  have hsat : ∀ k < L₀, (𝕋).satellite (l k) := fun k hk => by
+    obtain ⟨k', e, -, h1⟩ := Wr.level_of S Tn.dht L hl (H.po k) (H.co k).1
     rw [hn] at e
     have : k = k' := by have := hlm.injective e; omega
     subst this
-    exact h1.1 (C.sat k (by omega))
+    exact h1.1 (H.sat k hk)
   obtain ⟨d, hd, hd'⟩ := Wr.shift j hl
   have hper := Ck.periods_eq hd'
   have hpos : ∀ k, 0 < (𝕋).lvlPeriod l k := fun k => by rw [← hn]; exact H.pos k
@@ -66,15 +65,20 @@ theorem lvs_shift (H : Lvs b c n t t' ρ y) (j : ℕ) : ∃ (d : M) (n' : ℕ �
       rw [hn, hn, (𝕋).lvlPeriod_succ, mul_comm b] at h1
       exact Nat.le_of_mul_le_mul_left h1 (hpos _)
     · exact hm.1.le
-  obtain ⟨n', s, s', σ, v, H'⟩ := exists_lvs (Wr.satFrom_zero S Tn.dht L hd' fun k => hsat (j + k)) hF
+  obtain ⟨n', s, s', σ, v, H₀, H₁⟩ := exists_lvm (c := d) (L := L₀ - j) hF
+  have hn' : (fun k => n' (k + 1)) = fun k => (𝕋).lvlPeriod (fun i => l (j + i)) (k + 1) :=
+    (StrictMono.range_inj_of_wellFoundedLT (H₀.mono.comp fun _ _ h => Nat.succ_lt_succ h) ((Wr.lvl_mono _).comp fun _ _ h => Nat.succ_lt_succ h)).1 (H₀.per.symm.trans hper)
+  have H' := H₁ fun k hk => by
+    obtain ⟨k', e, -, h1⟩ := Wr.level_of S Tn.dht L hd' (H₀.po k) (H₀.co k).1
+    have : k = k' := by have := (Wr.lvl_mono _).injective ((congrFun hn' k).symm.trans e); omega
+    subst this
+    exact h1.2 (hsat _ (by omega))
   refine ⟨d, n', s, s', σ, v, H', fun k => ?_, ?_⟩
   · rw [hn, hn, lvl_shift]
     congr 1
     rcases k with _ | k
     · rw [H'.zero]; simp [TuningData.lvlPeriod]
-    · have h1 : (fun k => n' (k + 1)) = fun k => (𝕋).lvlPeriod (fun i => l (j + i)) (k + 1) :=
-        (StrictMono.range_inj_of_wellFoundedLT (H'.mono.comp fun _ _ h => Nat.succ_lt_succ h) ((Wr.lvl_mono _).comp fun _ _ h => Nat.succ_lt_succ h)).1 (H'.per.symm.trans hper)
-      exact congrFun h1 k
+    · exact congrFun hn' k
   · rcases j with _ | i
     · rw [H.zero]
       obtain rfl : d = ⟨c, H.mem⟩ := by simpa [TuningData.pre, TuningData.comp] using hd
@@ -100,17 +104,16 @@ lemma dat_one (hc : c ∈ M) : ∃ U V N ψ β, HDat c 1 c U V N ψ β := by
   rw [fderiv_id]; simp [ContinuousLinearMap.det]
 
 /-- hybrid data at every level -/
-lemma lvs_dat (H : Lvs b c n t t' ρ y) (j : ℕ) {d : M} (hd : HRes c (n j) d) : ∃ U V N ψ β, HDat c (n j) d U V N ψ β := by
+lemma lvs_dat {L₀ : ℕ} (H : Lvm b c L₀ n t t' ρ y) (j : ℕ) {d : M} (hd : HRes c (n j) d) : ∃ U V N ψ β, HDat c (n j) d U V N ψ β := by
   rcases j with _ | i
   · rw [H.zero] at hd ⊢
     rw [Tun.hres_unique one_pos hd (hres_one H.mem)]
     exact dat_one H.mem
-  · have C := H.ch (i + 1) (by omega)
-    obtain ⟨U, V, N, ψ, β, D, -⟩ := Tn.exists_hdat (C.po i (by omega)) (C.mem i (by omega)).1 (C.mem i (by omega)).2 hd
+  · obtain ⟨U, V, N, ψ, β, D, -⟩ := Tn.exists_hdat (H.po i) (H.co i).1 (H.co i).2 hd
     exact ⟨U, V, N, ψ, β, D⟩
 
 /-- the class exists at every level -/
-lemma lvs_hres (H : Lvs b c n t t' ρ y) (j : ℕ) : ∃ d : M, HRes c (n j) d := by obtain ⟨d, -, -, -, -, -, -, -, h⟩ := lvs_shift H j; exact ⟨d, h⟩
+lemma lvs_hres {L₀ : ℕ} (H : Lvm b c L₀ n t t' ρ y) (j : ℕ) : ∃ d : M, HRes c (n j) d := by obtain ⟨d, -, -, -, -, -, -, -, h⟩ := lvs_shift H j; exact ⟨d, h⟩
 
 /-- **The conjugacy `ψ` of `f_c^P` near the little filled Julia set to `f_d`.** `n' k` = the levels of `d`. -/
 structure Conj (c : ℂ) (P : ℕ) (d : ℂ) (n' : ℕ → ℕ) (N : Set ℂ) (ψ : ℂ → ℂ) : Prop where
@@ -127,7 +130,7 @@ structure Conj (c : ℂ) (P : ℕ) (d : ℂ) (n' : ℕ → ℕ) (N : Set ℂ) (�
   lvl_sub : ∀ k, Kn c (P * n' k) ⊆ Kn c P
   lvl : ∀ k, ψ '' Kn c (P * n' k) = Kn d (n' k)
 
-theorem lvs_conj (H : Lvs b c n t t' ρ y) (j : ℕ) {d : M} (hd : HRes c (n j) d) {n' : ℕ → ℕ} {s s' : ℕ → ℝ} {σ v : ℕ → ℂ} (H' : Lvs b d n' s s' σ v) : ∃ N ψ, Conj c (n j) d n' N ψ := by
+theorem lvs_conj {L₀ L₁ : ℕ} (H : Lvm b c L₀ n t t' ρ y) (j : ℕ) {d : M} (hd : HRes c (n j) d) {n' : ℕ → ℕ} {s s' : ℕ → ℝ} {σ v : ℕ → ℂ} (H' : Lvm b d L₁ n' s s' σ v) : ∃ N ψ, Conj c (n j) d n' N ψ := by
   obtain ⟨U, V, N, ψ, β, D⟩ := lvs_dat H j hd
   have A := D.dat
   have hn := H.pos j

@@ -27,12 +27,12 @@ lemma Base.bdd {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} (B : Base Θ W
   isBounded_iff_forall_norm_le.2 ⟨2 + 2 * Real.exp (2 * 1), fun c hc => bdd_of_Gr (by have := B.gr_zero hc; linarith)⟩
 
 namespace Stg
-variable {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} {d : ℂ} {n r k j : ℕ} {ψ : ℂ → ℂ} {N : Transport.Motion} (T : Stg Θ W α d n r k ψ N)
+variable {Θ : Finset ℝ} {W : Set ℂ} {α : ℂ → ℂ} {d : ℂ} {n r k j : ℕ} {F : Set ℂ} {ψ : ℂ → ℂ} {N : Transport.Motion} (T : Stg Θ W α d n r k F ψ N)
 include T
 
 omit T in
 /-- the lifted ring in the plane of `f_d` -/
-def _root_.MLC.Yoc.At (Θ : Finset ℝ) (d : ℂ) (n r k : ℕ) : Set ℂ := P Θ (n + k) d d ∩ (f d)^[k] ⁻¹' Rg Θ d n r k
+def _root_.MLC.Yoc.At (Θ : Finset ℝ) (d : ℂ) (n r k : ℕ) (F : Set ℂ) : Set ℂ := P Θ (n + k) d d ∩ (f d)^[k] ⁻¹' Rg Θ d n r k F
 
 lemma dV : d ∈ Q Θ W (n + k) d := T.B.Q_mem T.hd T.hm _
 
@@ -41,17 +41,17 @@ lemma lft_congr {x : ℂ} {g g' : ℂ → ℂ} (h : T.Lft x g) (e : EqOn g' g (Q
 
 /-- **the motion of the lifts** -/
 theorem exists_L : ∃ (φ' ψ' : ℂ → ℂ) (L : Transport.Motion), Unif φ' (Q Θ W (n + k) d) d ∧ DifferentiableOn ℂ ψ' (Q Θ W (n + k) d) ∧ MapsTo ψ' (Q Θ W (n + k) d) (ball 0 1) ∧
-    (∀ z ∈ ball (0 : ℂ) 1, ψ' (φ' z) = z) ∧ (∀ c ∈ Q Θ W (n + k) d, φ' (ψ' c) = c) ∧ ∀ y ∈ At Θ d n r k, T.Lft ((f d)^[k] y) (fun c => L.H (ψ' c) y) ∧ L.H (ψ' d) y = y := by
+    (∀ z ∈ ball (0 : ℂ) 1, ψ' (φ' z) = z) ∧ (∀ c ∈ Q Θ W (n + k) d, φ' (ψ' c) = c) ∧ ∀ y ∈ At Θ d n r k F, T.Lft ((f d)^[k] y) (fun c => L.H (ψ' c) y) ∧ L.H (ψ' d) y = y := by
   obtain ⟨φ', hφ⟩ := riem Tn.hyps.riem (T.B.Q_open (n + k)) (T.B.Q_sc T.hd T.hm (n + k)) (T.B.Q_ne (n + k)) T.dV
   obtain ⟨ψ', h1, h2, h3, h4⟩ := hφ.exists_inv
   have hm : ∀ w ∈ ball (0 : ℂ) 1, φ' w ∈ Q Θ W (n + k) d := fun w hw => hφ.image ▸ mem_image_of_mem φ' hw
-  have key : ∀ y, ∃ g : ℂ → ℂ, y ∈ At Θ d n r k → T.Lft ((f d)^[k] y) g ∧ g d = y := fun y => by
-    by_cases hy : y ∈ At Θ d n r k
+  have key : ∀ y, ∃ g : ℂ → ℂ, y ∈ At Θ d n r k F → T.Lft ((f d)^[k] y) g ∧ g d = y := fun y => by
+    by_cases hy : y ∈ At Θ d n r k F
     · obtain ⟨g, hg⟩ := T.exists_lift hy.2 T.dV (x₀ := y) (T.X.id_at _).symm hy.1
       exact ⟨g, fun _ => hg⟩
     · exact ⟨0, fun h => (hy h).elim⟩
   choose g hg using key
-  have I : Slod.IsMot (At Θ d n r k) fun w y => g y (φ' w) := by
+  have I : Slod.IsMot (At Θ d n r k F) fun w y => g y (φ' w) := by
     refine ⟨fun y hy => by rw [hφ.zero]; exact (hg y hy).2, fun y hy => (hg y hy).1.1.comp hφ.diff hm, fun w hw y hy y' hy' e => ?_⟩
     have hc := hm w hw
     have e : g y (φ' w) = g y' (φ' w) := e
@@ -77,20 +77,20 @@ lemma bdy {c : ℂ} (hc : c ∈ closure (Q Θ W (n + k) d)) (hc' : c ∉ Q Θ W 
 
 /-- **at most one zero, and only a simple one** -/
 theorem one_L {φ' ψ' : ℂ → ℂ} {L : Transport.Motion} (hφ : Unif φ' (Q Θ W (n + k) d) d) (h1 : DifferentiableOn ℂ ψ' (Q Θ W (n + k) d)) (h2 : MapsTo ψ' (Q Θ W (n + k) d) (ball 0 1))
-    (h3 : ∀ z ∈ ball (0 : ℂ) 1, ψ' (φ' z) = z) (hL : ∀ y ∈ At Θ d n r k, T.Lft ((f d)^[k] y) (fun c => L.H (ψ' c) y) ∧ L.H (ψ' d) y = y) {y : ℂ} (hy : y ∈ At Θ d n r k) :
+    (h3 : ∀ z ∈ ball (0 : ℂ) 1, ψ' (φ' z) = z) (hL : ∀ y ∈ At Θ d n r k F, T.Lft ((f d)^[k] y) (fun c => L.H (ψ' c) y) ∧ L.H (ψ' d) y = y) {y : ℂ} (hy : y ∈ At Θ d n r k F) :
     One (fun u => φ' u - L.H u y) (ball 0 1) := by
   have hm : ∀ w ∈ ball (0 : ℂ) 1, φ' w ∈ Q Θ W (n + k) d := fun w hw => hφ.image ▸ mem_image_of_mem φ' hw
-  obtain ⟨φ, t, ht1, ht2, hmem⟩ := T.pz.good (n := n) (r := r) (k := k) T.fd T.orb hy.1 hy.2
+  obtain ⟨φ, t, ht1, ht2, hmem⟩ := T.pz.good (n := n) (r := r) (k := k) T.fin T.fil T.fd T.orb hy.1 hy.2
   have hpos : (0 : ℝ) < (1 / 2) ^ (n + k) := by positivity
   have ht : 0 < t := by linarith
-  have hsub : connectedComponentIn (At Θ d n r k) y ⊆ At Θ d n r k := connectedComponentIn_subset _ _
+  have hsub : connectedComponentIn (At Θ d n r k F) y ⊆ At Θ d n r k F := connectedComponentIn_subset _ _
   refine count_const (F := fun y u => φ' u - L.H u y) isPreconnected_connectedComponentIn ?_ (fun y _ => hφ.diff.sub (L.hol y)) (fun y hy => ?_) hmem ?_ (mem_connectedComponentIn hy)
-  · refine (hφ.diff.continuousOn.comp (t := ball 0 1) continuousOn_snd fun (x : ℂ × ℂ) (hx : x ∈ connectedComponentIn (At Θ d n r k) y ×ˢ ball (0 : ℂ) 1) => hx.2).sub ?_
+  · refine (hφ.diff.continuousOn.comp (t := ball 0 1) continuousOn_snd fun (x : ℂ × ℂ) (hx : x ∈ connectedComponentIn (At Θ d n r k F) y ×ˢ ball (0 : ℂ) 1) => hx.2).sub ?_
     exact L.cont.comp (f := fun x : ℂ × ℂ => (x.2, x.1)) (by fun_prop) fun x hx => ⟨hx.2, mem_univ _⟩
   · -- the zeros stay in a compact part
     have hyA := hsub hy
     by_contra! hcon
-    have hseq : ∀ m : ℕ, ∃ y' ∈ At Θ d n r k, ∃ u ∈ ball (0 : ℂ) 1, dist y' y < 1 / ((m : ℝ) + 1) ∧ φ' u = L.H u y' ∧ 1 - 1 / ((m : ℝ) + 1) ≤ ‖u‖ := fun m => by
+    have hseq : ∀ m : ℕ, ∃ y' ∈ At Θ d n r k F, ∃ u ∈ ball (0 : ℂ) 1, dist y' y < 1 / ((m : ℝ) + 1) ∧ φ' u = L.H u y' ∧ 1 - 1 / ((m : ℝ) + 1) ≤ ‖u‖ := fun m => by
       have hm0 : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
       have h5 := (hcon (1 - 1 / ((m : ℝ) + 1)) (by linarith)).and_eventually (inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (ball_mem_nhds y hm0)))
       obtain ⟨y', ⟨u, hu, h6, h7⟩, h8, h9⟩ := h5.exists
@@ -165,12 +165,12 @@ theorem one_L {φ' ψ' : ℂ → ℂ} {L : Transport.Motion} (hφ : Unif φ' (Q 
     exact a4 (mul_right_cancel₀ a5 (by linear_combination -h9))
 
 /-- **at most one zero, and only a simple one**, for all lifts -/
-theorem one {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g : ℂ → ℂ} (h : T.Lft x g) :
+theorem one {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {g : ℂ → ℂ} (h : T.Lft x g) :
     (∀ c ∈ Q Θ W (n + k) d, ∀ c' ∈ Q Θ W (n + k) d, g c = c → g c' = c' → c = c') ∧ ∀ c ∈ Q Θ W (n + k) d, g c = c → deriv g c ≠ 1 := by
   obtain ⟨φ', ψ', L, hφ, h1, h2, h3, h4, hL⟩ := T.exists_L
   have hm : ∀ w ∈ ball (0 : ℂ) 1, φ' w ∈ Q Θ W (n + k) d := fun w hw => hφ.image ▸ mem_image_of_mem φ' hw
   have e0 : (f d)^[k] (g d) = x := by rw [h.2.1 d T.dV]; exact T.X.id_at x
-  have hy : g d ∈ At Θ d n r k := ⟨h.2.2 d T.dV, by show (f d)^[k] (g d) ∈ Rg Θ d n r k; rw [e0]; exact hx⟩
+  have hy : g d ∈ At Θ d n r k F := ⟨h.2.2 d T.dV, by show (f d)^[k] (g d) ∈ Rg Θ d n r k F; rw [e0]; exact hx⟩
   have hE := T.uniq hx (e0 ▸ (hL _ hy).1) h T.dV (hL _ hy).2
   have hE' : ∀ u ∈ ball (0 : ℂ) 1, L.H u (g d) = g (φ' u) := fun u hu => by have := hE (hm u hu); simp only [h3 u hu] at this; exact this
   obtain ⟨o1, o2⟩ := T.one_L hφ h1 h2 h3 hL hy
@@ -185,11 +185,11 @@ theorem one {x : ℂ} (hx : x ∈ Rg Θ d n r k) {g : ℂ → ℂ} (h : T.Lft x 
     rw [a3.deriv]; ring
 
 /-- a parameter with `f_c^k(c) = H_c(x)` is the zero of a lift -/
-lemma lift_at {x : ℂ} (hx : x ∈ Rg Θ d n r k) {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] c₁ = N.H (ψ c₁) x) : ∃ g, T.Lft x g ∧ g c₁ = c₁ :=
+lemma lift_at {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] c₁ = N.H (ψ c₁) x) : ∃ g, T.Lft x g ∧ g c₁ = c₁ :=
   T.exists_lift hx h1 h0 (mem_connectedComponentIn fun h => T.B.Q_not T.hd T.hm h1 le_rfl (G_sub_E h))
 
 /-- **the count** -/
-theorem count {x : ℂ} (hx : x ∈ Rg Θ d n r k) : {c | c ∈ Q Θ W (n + k) d ∧ (f c)^[k] c = N.H (ψ c) x}.encard ≤ {y ∈ P Θ (n + k) d d | (f d)^[k] y = x}.encard := by
+theorem count {x : ℂ} (hx : x ∈ Rg Θ d n r k F) : {c | c ∈ Q Θ W (n + k) d ∧ (f c)^[k] c = N.H (ψ c) x}.encard ≤ {y ∈ P Θ (n + k) d d | (f d)^[k] y = x}.encard := by
   have key : ∀ c, ∃ g : ℂ → ℂ, c ∈ {c | c ∈ Q Θ W (n + k) d ∧ (f c)^[k] c = N.H (ψ c) x} → T.Lft x g ∧ g c = c := fun c => by
     by_cases hc : c ∈ {c | c ∈ Q Θ W (n + k) d ∧ (f c)^[k] c = N.H (ψ c) x}
     · obtain ⟨g, hg⟩ := T.lift_at hx hc.1 hc.2
@@ -202,7 +202,7 @@ theorem count {x : ℂ} (hx : x ∈ Rg Θ d n r k) : {c | c ∈ Q Θ W (n + k) d
     exact (T.one hx (hg c hc).1).1 c hc.1 c' hc'.1 (hg c hc).2 ((h1 hc'.1).trans (hg c' hc').2)
 
 /-- **simple zeros** -/
-theorem simple {x : ℂ} (hx : x ∈ Rg Θ d n r k) {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] c₁ = N.H (ψ c₁) x) : deriv (fun c => (f c)^[k] c - N.H (ψ c) x) c₁ ≠ 0 := by
+theorem simple {x : ℂ} (hx : x ∈ Rg Θ d n r k F) {c₁ : ℂ} (h1 : c₁ ∈ Q Θ W (n + k) d) (h0 : (f c₁)^[k] c₁ = N.H (ψ c₁) x) : deriv (fun c => (f c)^[k] c - N.H (ψ c) x) c₁ ≠ 0 := by
   obtain ⟨g, hg, e⟩ := T.lift_at hx h1 h0
   have hO := (T.B.Q_open (d := d) (n + k)).mem_nhds h1
   obtain ⟨l, hl0, hl⟩ := iter_deriv_ne (c := c₁) (z := c₁) (k := k) fun i hi h => by

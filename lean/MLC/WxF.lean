@@ -3,6 +3,7 @@ module
 public import MLC.WxE
 public import MLC.WdH
 public import MLC.WvC
+public import MLC.MxB
 
 @[expose] public section
 
@@ -56,8 +57,8 @@ variable (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y y' : �
 
 /-- the setting of E and F -/
 structure Stg : Prop where
-  lvs : Lvs b c n t t' ρ y
-  nst : Nst c (l + 3) n t t' y y' K
+  lvs : Lvm b c (l + 1) n t t' ρ y
+  nst : Nsw c (l + 1) (l + 3) n t t' y y' K
   chn : Chn c l n t t' y K x
   stage : Stage c n J l p U C L Y pr fs is
   cov : ∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)

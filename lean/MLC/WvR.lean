@@ -5,6 +5,7 @@ public import MLC.WvO
 public import MLC.WzB
 public import MLC.FlP
 public import MLC.BuR
+public import MLC.MxB
 
 public section
 
@@ -116,7 +117,7 @@ lemma Stg.turn (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ
 /-- the flower of the arc in the disk of the tower -/
 lemma Stg.fl (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i) {w : ℂ} (hw : w ∈ U 0) : w ∈ C 0 a.e ↔ pr 0 w ∈ Bsh c (n l) (n (l + 1)) (i + 1) := by
   obtain ⟨_, _, _, V₀⟩ := H.stage.proj.cover 0
-  have hC := H.lvs.ch (l + 1) (by omega)
+  have hC := H.lvs.ch (l + 1) (by omega) (by omega)
   rw [H.stage.fl, ← Pt.bsh_congr H.i_eq]
   exact ⟨fun h => h.2, fun h => ⟨V₀.mem_k hw (lit_base H.lvs (H.stage.le.trans (Nat.le_succ l)) (Pt.bsh_lit hC _ h)), h⟩⟩
 
@@ -169,7 +170,7 @@ theorem Stg.boxes (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W
   · rw [Cx.fa_zero]; exact HG
 
 /-- **The region around the numbers `-7 … 7` is after the place `2q + 2`.** -/
-theorem last_off {N : ℕ} (S₂ : Nst c (N + 2) n t t' y y' K) (hN : 1 ≤ N) (Cn : Chn c N n t t' y K x) {i q s : ℕ} (hq : n (N + 1) = n N * q) (hi : i < n N) (hs : 3 * q + 5 ≤ s) {ζ : ℤ → ℂ}
+theorem last_off {N : ℕ} (S₂ : Nsw c (N + 1) (N + 2) n t t' y y' K) (hN : 1 ≤ N) (Cn : Chn c N n t t' y K x) {i q s : ℕ} (hq : n (N + 1) = n N * q) (hi : i < n N) (hs : 3 * q + 5 ≤ s) {ζ : ℤ → ℂ}
     (F : Fan c (Il c (n N) (n (N + 1)) (K N) i s) (2 ^ s) (Fa (n N) (t N) (t' N) (hh (t N) (2 * n N) (t' (N + 1))) i s) ζ) :
     Disjoint (closure (F.R (2 ^ s - 7) (7 + 1 * 2 ^ s))) (Gs c N n t t' x i (2 * q + 2)) := by
   have Hx := cx_of S₂ hN Cn
@@ -204,8 +205,8 @@ theorem endPos : EndPos b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ
   intro H Pt HP a₀ HG g u v k _ huv _ _ km kg ξ hξ kl z hz
   have Z := H.stage
   have hl := Z.one_le
-  have hC := H.lvs.ch (l + 1) (by omega)
-  have S₂ : Nst c (l + 2) n t t' y y' K := nst_cut H.nst (by omega) (by omega)
+  have hC := H.lvs.ch (l + 1) (by omega) (by omega)
+  have S₂ : Nsw c (l + 1) (l + 2) n t t' y y' K := nst_cut H.nst (by omega) (by omega)
   have Hx := cx_of S₂ hl H.chn
   set q := n (l + 1) / n l with hqd
   have hq : n (l + 1) = n l * q := by rw [hqd, Nat.mul_div_cancel' (S₂.dvd l (by omega))]

@@ -3,6 +3,7 @@ module
 public import MLC.WzC
 public import MLC.WvO
 public import MLC.WuC
+public import MLC.MxB
 
 public section
 
@@ -90,18 +91,18 @@ section
 variable {b : ℕ} {c : ℂ} {l i : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ}
 
 /-- the turns keep the petal in the bush -/
-lemma turn_bush (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (s : ℕ) {w : ℂ} (hw : w ∈ K l) : (f c)^[s * n l] ((f c)^[i] w) ∈ Bsh c (n (l - 1)) (n l) (i + 1) := by
+lemma turn_bush (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (s : ℕ) {w : ℂ} (hw : w ∈ K l) : (f c)^[s * n l] ((f c)^[i] w) ∈ Bsh c (n (l - 1)) (n l) (i + 1) := by
   have L := S.lv l hl (by omega)
   refine petal_bsh H S hl (by omega) (i := i) rfl ⟨(f c)^[n l * s] w, K_mul L hw s, ?_⟩
   rw [iter_add, iter_add, show i + n l * s = s * n l + i by ring]
 
 /-- the petal is in the component `Cmp` -/
-lemma sub_cmp (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (M : ℕ) : (f c)^[i] '' K l ⊆ Cmp c n l (i + 1) M := fun z hz => by
+lemma sub_cmp (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (M : ℕ) : (f c)^[i] '' K l ⊆ Cmp c n l (i + 1) M := fun z hz => by
   have hB := petal_bsh H S hl (by omega) (i := i) (a := i + 1) rfl hz
-  exact mem_iUnion₂.2 ⟨z, hB, mem_connectedComponentIn (Pt.lit_inv (H.ch l hl) M (Pt.bsh_lit (H.ch l hl) _ hB))⟩
+  exact mem_iUnion₂.2 ⟨z, hB, mem_connectedComponentIn (Pt.lit_inv (H.ch l hl (by omega)) M (Pt.bsh_lit (H.ch l hl (by omega)) _ hB))⟩
 
 /-- the obstacle is mapped into the petals of its level, and is in the petal of the level `l` -/
-lemma ob_pet (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {k : ℕ} (hk : k = l + 1 ∨ k = l + 2) {s j : ℕ} (hj : j < s) {z : ℂ} (hz : z ∈ (f c)^[i] '' Ob c l n t t' K x k j) :
+lemma ob_pet (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {k : ℕ} (hk : k = l + 1 ∨ k = l + 2) {s j : ℕ} (hj : j < s) {z : ℂ} (hz : z ∈ (f c)^[i] '' Ob c l n t t' K x k j) :
     z ∈ (f c)^[i] '' K l ∧ ∃ w ∈ K k, (f c)^[s * n l] z = (f c)^[i + (s - j - 1) * n l] w := by
   obtain ⟨-, -, -, h1, -⟩ := obst (nst_cut S (by omega) (by omega)) hl C i hi k hk j _ rfl
   refine ⟨h1 hz, ?_⟩
@@ -111,7 +112,7 @@ lemma ob_pet (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t
   rw [iter_add, iter_add, show j + 1 + r - j - 1 = r by omega, show (j + 1 + r) * n l + i = i + r * n l + (j + 1) * n l by ring]
 
 /-- **(a), (c)**: the obstacle is mapped into the trees of its level. -/
-theorem case_a (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {k : ℕ} (hk : k = l + 1 ∨ k = l + 2) {s j : ℕ} (hj : j < s) (M i₀ : ℕ) :
+theorem case_a (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {k : ℕ} (hk : k = l + 1 ∨ k = l + 2) {s j : ℕ} (hj : j < s) (M i₀ : ℕ) :
     (f c)^[i] '' Ob c l n t t' K x k j ⊆ Cmp c n l (i + 1) (s * n l) ∩ (f c)^[s * n l] ⁻¹' Tre c (n k) (t k) (t' k) (y k) (y' k) M i₀ (Bsh c (n (l - 1)) (n l) (i + 1)) := fun z hz => by
   obtain ⟨h1, w, hw, e⟩ := ob_pet S hl C hi hk hj hz
   refine ⟨sub_cmp H S hl _ h1, ?_⟩
@@ -121,7 +122,7 @@ theorem case_a (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl :
   exact pet_tre (S.lv k (by omega) (by omega)) hw h2 M i₀
 
 /-- **(b)**: a fat obstacle at a place that is not over the last petal is mapped into the thin tree. -/
-theorem case_b (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {q s j : ℕ} (hq : q = n (l + 1) / n l) (hs : q ∣ s) (hj : j < s) (hqj : ¬ q ∣ j) :
+theorem case_b (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) {q s j : ℕ} (hq : q = n (l + 1) / n l) (hs : q ∣ s) (hj : j < s) (hqj : ¬ q ∣ j) :
     (f c)^[i] '' Ob c l n t t' K x (l + 1) j ⊆ (f c)^[s * n l] ⁻¹' Tre c (n (l + 2)) (t (l + 2)) (t' (l + 2)) (y (l + 2)) (y' (l + 2)) (n (l + 1)) (i + (q - 1) * n l) (Bsh c (n (l - 1)) (n l) (i + 1)) := fun z hz => by
   obtain ⟨h1, w, hw, e⟩ := ob_pet S hl C hi (Or.inl rfl) hj hz
   obtain ⟨u, hu, rfl⟩ := h1
@@ -172,13 +173,13 @@ lemma places {q : ℕ} (hq : 2 ≤ q) : (∀ j ∈ ({q - 1, q + 1, 2 * q - 1, 2 
     exacts [⟨by omega, dvd_rfl⟩, ⟨by omega, Dvd.intro_left 2 rfl⟩]
 
 /-- the flower is in the petal of the level `l` -/
-lemma flower_pet (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Bsh c (n l) (n (l + 1)) (i + 1) ⊆ (f c)^[i] '' K l := by
+lemma flower_pet (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Bsh c (n l) (n (l + 1)) (i + 1) ⊆ (f c)^[i] '' K l := by
   have Hx := cx_of (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) hl C
   rw [Hx.bsh_fr (q := n (l + 1) / n l) (Nat.mul_div_cancel' (S.dvd l (by omega))).symm hi]
   exact image_mono Hx.fr_sub
 
 /-- **(d), first half**: the flower is before the place 1. -/
-theorem flower_clos (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Bsh c (n l) (n (l + 1)) (i + 1) ⊆ closure (Gs c l n t t' x i 1) := by
+theorem flower_clos (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) : Bsh c (n l) (n (l + 1)) (i + 1) ⊆ closure (Gs c l n t t' x i 1) := by
   have S₂ := nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)
   have Hx := cx_of S₂ hl C
   obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := obst S₂ hl C i hi (l + 1) (Or.inl rfl) 0 _ rfl
@@ -188,7 +189,7 @@ theorem flower_clos (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c 
   exact h r (Finset.mem_range.1 hr) ⟨u, hu, by rw [iter_add]⟩
 
 /-- **(e)**: a connected set over the level `l + 1` that meets the flower is in the petal, and is mapped into the trees of the level `l + 1`. -/
-theorem case_e (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) (s M i₀ : ℕ) {E : Set ℂ} (hE : IsPreconnected E) (hEl : E ⊆ (f c)^[s * n l] ⁻¹' PBw.Lit c (n (l + 1)))
+theorem case_e (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) (s M i₀ : ℕ) {E : Set ℂ} (hE : IsPreconnected E) (hEl : E ⊆ (f c)^[s * n l] ⁻¹' PBw.Lit c (n (l + 1)))
     (hne : (E ∩ Bsh c (n l) (n (l + 1)) (i + 1)).Nonempty) : E ⊆ (f c)^[i] '' K l ∧
       E ⊆ Cmp c n l (i + 1) (s * n l) ∩ (f c)^[s * n l] ⁻¹' Tre c (n (l + 1)) (t (l + 1)) (t' (l + 1)) (y (l + 1)) (y' (l + 1)) M i₀ (Bsh c (n (l - 1)) (n l) (i + 1)) := by
   have L := S.lv l hl (by omega)
@@ -205,9 +206,9 @@ theorem case_e (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl :
   exact pet_tre L₂ hw h2 M i₀
 
 /-- **(d), second half**: the flower is mapped into the trees of the level `l + 1`. -/
-theorem case_d (H : Lvs b c n t t' ρ y) (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) (s M i₀ : ℕ) :
+theorem case_d (H : Lvm b c (l + 1) n t t' ρ y) (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l) (s M i₀ : ℕ) :
     Bsh c (n l) (n (l + 1)) (i + 1) ⊆ Cmp c n l (i + 1) (s * n l) ∩ (f c)^[s * n l] ⁻¹' Tre c (n (l + 1)) (t (l + 1)) (t' (l + 1)) (y (l + 1)) (y' (l + 1)) M i₀ (Bsh c (n (l - 1)) (n l) (i + 1)) := fun z hz =>
-  (case_e H S hl C hi s M i₀ isPreconnected_singleton (singleton_subset_iff.2 (Pt.lit_inv (H.ch (l + 1) (by omega)) _ (Pt.bsh_lit (H.ch (l + 1) (by omega)) (i + 1) hz))) ⟨z, rfl, hz⟩).2 rfl
+  (case_e H S hl C hi s M i₀ isPreconnected_singleton (singleton_subset_iff.2 (Pt.lit_inv (H.ch (l + 1) (by omega) (by omega)) _ (Pt.bsh_lit (H.ch (l + 1) (by omega) (by omega)) (i + 1) hz))) ⟨z, rfl, hz⟩).2 rfl
 end
 
 end MLC.Wv

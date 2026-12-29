@@ -3,6 +3,7 @@ module
 public import MLC.WxC
 public import MLC.WxF
 public import MLC.WxG
+public import MLC.MxB
 
 @[expose] public section
 
@@ -25,7 +26,7 @@ section stage
 variable (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ)
 
 /-- D4 = Corollary 6 with the transfer: the arcs over a side `X` of an obstacle in `D ∖ T*`, `T* = K' ∩ f^{-M}(T)`, in the strip of `D ∖ T*` (one turn = 1) -/
-def OverW : Prop := Lvs b c n t t' ρ y → Stage c n J l p U C L Y pr fs is → ∀ y' K, Nst c (l + 3) n t t' y y' K → ∀ a s h₃ P₃ D K' r E, Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0 →
+def OverW : Prop := Lvm b c (l + 1) n t t' ρ y → Stage c n J l p U C L Y pr fs is → ∀ y' K, Nsw c (l + 1) (l + 3) n t t' y y' K → ∀ a s h₃ P₃ D K' r E, Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0 →
   Snd c n l a (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p)) h₃ P₃ D K' r E → ∀ k M i₀ T, IsT c n t t' y y' l a k M i₀ T →
   ∀ h Q, AC (K' ∩ (fun z => pr (s * p) (r z)) ⁻¹' ((f c)^[s * n l] ⁻¹' T)) (D \ (K' ∩ (fun z => pr (s * p) (r z)) ⁻¹' ((f c)^[s * n l] ⁻¹' T))) Q h →
   ∀ (X : ℝ × ℝ) i d, i < n k → i % M = i₀ % M → Onto (s * n l) X (sd (n k) (t k) (t' k) i d) → ∀ u v, Rm c (fun z => pr (s * p) (r z)) Q h X.2 u → Rm c (fun z => pr (s * p) (r z)) Q h X.1 v → u < v → v < u + 1 →

@@ -7,6 +7,7 @@ public import MLC.WzC
 public import MLC.WvO
 public import MLC.WyL
 public import MLC.WvJ
+public import MLC.MxB
 
 public section
 
@@ -84,7 +85,7 @@ variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : �
   {h₃ : ℝ} {P₃ : ℂ → ℂ} {D K' T : Set ℂ} {r E : ℂ → ℂ}
 
 /-- **The second cover with a tree is a disk with a projection.** -/
-theorem dsk_ts (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (N : Nst c (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
+theorem dsk_ts (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (N : Nsw c (l + 1) (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
     (hS : Snd c n l a (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p)) h₃ P₃ D K' r E) (hT : IsT c n t t' y y' l a k M i₀ T) {h : ℝ} {Q : ℂ → ℂ} (A : AC (Ts c n l p pr s D K' r T) (D \ Ts c n l p pr s D K' r T) Q h) :
     Dsk c D (fun z => pr (s * p) (r z)) (Ts c n l p pr s D K' r T) Q h := by
   obtain ⟨d1, d2, d3, d4, -⟩ := tsEx H Z N ha hS hT

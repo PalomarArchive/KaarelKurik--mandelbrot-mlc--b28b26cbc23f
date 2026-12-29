@@ -60,7 +60,7 @@ the translation by 1; so `ŷ` is attached to this line at the same place as `y`,
 *What was used of the plane of `F_{n-1}`.* Only that the Wave Lemma needs a surface in which the petals have period `≤ b³`. In `V` itself its constant would depend on `n`. The rectangle, the series law and the position of the base are in `V`.
 
 ## 4. (H1)-(H4′) from ClaimA-second
-> **OPEN, found after this section was written** (`DL-width.md`, section 4; `ClaimA-check.md`, R4). At times `t < N` the pieces live in `V \ B^{(N-t)}`, whose islands are larger than those of `V \ B`. Weights there are not bounded by weights in `V \ B`.
+> **OPEN, found after this section was written** (`ClaimA-check.md`, R4). At times `t < N` the pieces live in `V \ B^{(N-t)}`, whose islands are larger than those of `V \ B`. Weights there are not bounded by weights in `V \ B`.
 > So (i2) and the bound "area `≤ X_x`" in (4.1) are not justified, and (4.2), (4.3), which use (4.1), are conditional. For the same reason [C2], 5(a) and 5(c), are. Sections 1-3 and 5 do not use this section.
 
 Take [C2], sections 2-4, as given for denominators `≤ b` (that is (CA)). Let `P = P_n`, `w = w_n`. A *star*: the `q_* = P_n/P_{n-1}` flowers of level `n` in one flower of level `n-1`; its arcs join two of them near the center. `E_j = B_j^{(N)}`, `N = (l+10b+3)P` a multiple of `P`; pieces are read at a time `t ≤ 10bP`, between components of `A_t`.

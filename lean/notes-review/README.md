@@ -15,6 +15,8 @@ The final step that is not in the preprints (parameters of bounded satellite typ
 
 Older results that are proved here: `TunPackages-proof.md`, `TunCont-proof.md`, `TunRays-proof.md`, `LitRen-proof.md` (tuning), `Yoccoz-proof.md`, `WakeRoot-proof.md`, `RaysLand-proof.md` (rays), `Lyubich99-plan.md`, `Fibers-proof.md`. Files `*-check*.md` and `PartB-referee.md` are readings.
 
+Results beyond the main theorem (27 and 28 December 2026): `Area-plan.md`, `Nonren-plan2.md` (zero area of the boundary), `Julia-lc-plan.md` (locally connected Julia sets), `DL-mixed-short.md`, `DL-ql-short.md`, `Beau-plan.md`, `Bushes.md` (a priori bounds and the horseshoe), `Copies.md` (scaling, unstable curves, hyperbolicity, universality, self-similarity), `Unbounded-plan.md` (primitive types of unbounded period).
+
 [`Check-report.md`](Check-report.md) is about the checking of the Lean proof itself.
 
 ## References used in the Lean files

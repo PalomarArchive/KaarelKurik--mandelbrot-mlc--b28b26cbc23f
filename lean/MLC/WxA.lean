@@ -24,7 +24,7 @@ def Low (c : ℂ) (n : ℕ → ℕ) (l a : ℕ) (U Y : ℕ → Set ℂ) (pr fs i
   ∃ (b₀ c₀ : ℂ) (p : ℕ) (_ : NeZero p) (C : ZMod p → Set ℂ), b₀ ∈ Bsh c (n (l - 1)) (n l) a ∧ TowerX (f c)^[n (l - 1)] (Om c 0) (Lit c (n l)) b₀ c₀ p C U Y pr fs is
 
 /-- C1: this tower exists -/
-def LowEx : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ), Lvs b c n t t' ρ y → ∀ l a, 1 ≤ l → ∃ U Y pr fs is, Low c n l a U Y pr fs is
+def LowEx : Prop := ∀ (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) l a, Lvm b c (l + 1) n t t' ρ y → 1 ≤ l → ∃ U Y pr fs is, Low c n l a U Y pr fs is
 
 section
 open MLC.Nc (Chain)
@@ -64,9 +64,9 @@ end
 
 /-- **C1.** -/
 theorem lowEx : LowEx := by
-  intro b c n t t' ρ y H l a hl
-  have C := H.ch (l + 1) (by omega)
-  have Cl := H.ch l hl
+  intro b c n t t' ρ y l a H hl
+  have C := H.ch (l + 1) (by omega) (by omega)
+  have Cl := H.ch l hl (by omega)
   have : NeZero (n (l - 1)) := ⟨(H.pos _).ne'⟩
   obtain ⟨D, G⟩ := cage_chain Cl
   set α : ZMod (n (l - 1)) := (a : ZMod (n (l - 1))) with hα

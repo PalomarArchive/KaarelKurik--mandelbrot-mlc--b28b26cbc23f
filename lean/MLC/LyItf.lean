@@ -99,6 +99,12 @@ def Mating : Prop :=
         DifferentiableOn ℂ (I j) (Kf g V')ᶜ ∧ InjOn (I j) (Kf g V')ᶜ ∧ (∃ a, Tendsto (fun z => I j z / z) (cocompact ℂ) (𝓝 a)) ∧
         ∀ z ∈ U₁ \ Kf g V', I j z ∈ U₀ ∧ I j (g z) = G j (I j z)
 
+/-- target: `Mating` with one family `G` over all parameters near `y₀`; the neighborhoods do not depend on the parameter -/
+def MatingF : Prop :=
+  ∀ (y₀ : M) (g : ℂ → ℂ) (V' V : Set ℂ), (y₀ : ℂ) ∈ frontier M → QL g V' V → Nrm g → Cls y₀ g V' →
+    ∃ (U₀ U₁ : Set ℂ) (G : M → ℂ → ℂ), IsOpen U₀ ∧ IsOpen U₁ ∧ Kf g V' ⊆ U₁ ∧ U₁ ⊆ U₀ ∧ U₀ ⊆ V' ∧ TendstoUniformlyOn G g (𝓝 y₀) U₀ ∧
+      ∀ᶠ x in 𝓝 y₀, DifferentiableOn ℂ (G x) U₀ ∧ Nrm (G x) ∧ ∃ E P, QL (G x) E P ∧ U₁ ⊆ E ∧ Cls x (G x) E
+
 /-! ### P7: uniqueness on the vertical lines, for all nearby classes -/
 /-- target: there is a direction `e` such that near `h₀` every line in this direction meets every class at most once -/
 def UniqLine : Prop :=

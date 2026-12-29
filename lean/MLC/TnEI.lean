@@ -226,7 +226,7 @@ end Co
 theorem res {V V' : Set ℂ} {s : ℂ → ℂ} {v : ℂ} {a a₁ a₂ r₀ δ : ℝ} (hψ : Unif ψ V' 0) (hφ : Unif φ V c₀) (hV : V' ⊆ V) (c1 : DifferentiableOn ℂ χ V) (c3 : ∀ w ∈ ball (0 : ℂ) 1, χ (φ w) = w) (c4 : ∀ z ∈ V, φ (χ z) = z)
     (hr : ∀ t ∈ ball (0 : ℂ) 1, ‖χ (ψ t)‖ ≤ r₀) (ha : 0 < a) (ha2 : a < a₂) (ha1 : a₁ < 1) (hρ : ρ < 1) (hδ : r₀ + δ ≤ ρ * a ^ 2) (hδ1 : a ^ 2 + δ ≤ 1)
     (hg : ∀ t ∈ ball (0 : ℂ) a₁, g (ψ t) ∈ V) (s1 : DifferentiableOn ℂ s (ball 0 a₂)) (s2 : InjOn s (ball 0 a₂)) (s3 : MapsTo s (ball 0 a₂) (ball 0 a₁)) (s4 : s 0 = 0) (s5 : ∀ w ∈ ball (0 : ℂ) a₂, χ (g (ψ (s w))) = v + w ^ 2) (hv : ‖v‖ ≤ δ) :
-    ∃ ψ' φ' χ' W X, Co g ψ' φ' χ' (fun w => (χ (ψ (s (a * w))) - v) / a ^ 2) W X (a₂ / a) ρ ∧ W ⊆ ψ '' ball 0 a₁ := by
+    ∃ ψ' φ' χ' W X, Co g ψ' φ' χ' (fun w => (χ (ψ (s (a * w))) - v) / a ^ 2) W X (a₂ / a) ρ ∧ W ⊆ ψ '' ball 0 a₁ ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - v) / a ^ 2 := by
   have hac : (a : ℂ) ≠ 0 := ofReal_ne_zero.2 ha.ne'
   have han : ∀ w : ℂ, ‖(a : ℂ) * w‖ = a * ‖w‖ := fun w => by rw [norm_mul, norm_real, Real.norm_of_nonneg ha.le]
   have m1 : MapsTo (fun w : ℂ => (a : ℂ) * w) (ball 0 (a₂ / a)) (ball 0 a₂) := fun w hw => by
@@ -276,7 +276,7 @@ theorem res {V V' : Set ℂ} {s : ℂ → ℂ} {v : ℂ} {a a₁ a₂ r₀ δ : 
   have hcc : IsCompact ((fun w : ℂ => ψ (s (a * w))) '' closedBall 0 1) := (isCompact_closedBall _ _).image_of_continuousOn (hk1.continuousOn.mono h1R)
   have hcs : closure ((fun w : ℂ => ψ (s (a * w))) '' ball 0 1) ⊆ (fun w : ℂ => ψ (s (a * w))) '' closedBall 0 1 := closure_minimal (image_mono ball_subset_closedBall) hcc.isClosed
   have hXV : (fun w : ℂ => φ (v + a ^ 2 * w)) '' ball 0 1 ⊆ V := by rintro _ ⟨w, hw, rfl⟩; exact mφ _ (hb2 w hw)
-  refine ⟨_, _, fun z => (χ z - v) / a ^ 2, _, _, ⟨⟨⟨_, _, huW, huX, fun t ht => hdy t ht⟩, hcc.of_isClosed_subset isClosed_closure hcs, hcs.trans hcl⟩, huW, huX, fun t ht => hdy t ht, ((c1.mono hXV).sub_const v).div_const _, ?_, ?_, ?_, fun w _ => rfl, hP⟩, ?_⟩
+  refine ⟨_, _, fun z => (χ z - v) / a ^ 2, _, _, ⟨⟨⟨_, _, huW, huX, fun t ht => hdy t ht⟩, hcc.of_isClosed_subset isClosed_closure hcs, hcs.trans hcl⟩, huW, huX, fun t ht => hdy t ht, ((c1.mono hXV).sub_const v).div_const _, ?_, ?_, ?_, fun w _ => rfl, hP⟩, ?_, hXV, fun _ => rfl⟩
   · rintro _ ⟨w, hw, rfl⟩
     change (χ (φ (v + a ^ 2 * w)) - v) / a ^ 2 ∈ ball (0 : ℂ) 1
     rwa [c3 _ (hb2 w hw), add_sub_cancel_left, mul_div_cancel_left₀ _ (pow_ne_zero 2 hac)]
@@ -361,7 +361,7 @@ lemma near1 {g g₀ ψ φ χ : ℂ → ℂ} {U' U V' V : Set ℂ} {c₀ : ℂ} {
     (i4 : ∀ P : ℂ → ℂ, DifferentiableOn ℂ P (ball 0 a₁) → deriv P 0 = 0 → (∀ t ∈ ball (0 : ℂ) a₁, ‖P t - t ^ 2‖ ≤ δ₁) →
       ∃ s : ℂ → ℂ, DifferentiableOn ℂ s (ball 0 a₂) ∧ InjOn s (ball 0 a₂) ∧ MapsTo s (ball 0 a₂) (ball 0 a₁) ∧ s 0 = 0 ∧ (∀ w ∈ ball (0 : ℂ) a₂, P (s w) = P 0 + w ^ 2) ∧ ∀ w ∈ ball (0 : ℂ) a₂, ‖s w - w‖ ≤ ε₁ / 2)
     (j1 : δ ≤ δ₁) (j2 : δ ≤ δ₀) (j3 : δ ≤ ε * a ^ 2 / 2) (n1 : ψ '' closedBall 0 a₁ ⊆ U') (l1 : ∀ t ∈ closedBall (0 : ℂ) a₁, g (ψ t) ∈ V ∧ ‖χ (g (ψ t)) - t ^ 2‖ ≤ δ) :
-    ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co g ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U') ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - (χ (ψ (id (a * w))) - 0) / a ^ 2‖ ≤ ε := by
+    ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co g ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - (χ 0 - a ^ 2 * q 0)) / a ^ 2) ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - (χ (ψ (id (a * w))) - 0) / a ^ 2‖ ≤ ε := by
   have ha := B.ha; have b3 := B.a2; have b4 := B.a21; have b2 := B.a1
   have e1 := B.e1; have e2 := B.e2
   have hVo : IsOpen V := HC.isOpen_unif B.tgt
@@ -383,8 +383,10 @@ lemma near1 {g g₀ ψ φ χ : ℂ → ℂ} {U' U V' V : Set ℂ} {c₀ : ℂ} {
     exact o4
   obtain ⟨s, s1, s2, s3, s4, s5, s6⟩ := i4 P hPd hP0 fun t ht => (l1 t (hbb ht)).2.trans j1
   have hv : ‖P 0‖ ≤ δ := by have := (l1 0 (hbb h0a)).2; rwa [zero_pow two_ne_zero, sub_zero] at this
-  obtain ⟨ψ', φ', χ', W, X, S, hW⟩ := res (g := g) (ψ := ψ) (φ := φ) (χ := χ) (V := V) (V' := V') (s := s) (v := P 0) (ρ := ρ) (δ := δ) B.src B.tgt B.sub B.dχ B.left B.right B.bd ha b3 b2 B.hρ (by linarith) (by linarith) (fun t ht => (l1 t (hbb ht)).1) s1 s2 s3 s4 s5 hv
-  refine ⟨_, ⟨ψ', φ', χ', W, X, S, hW.trans (by rintro _ ⟨t, ht, rfl⟩; exact mU t ht)⟩, fun w hw => ?_⟩
+  obtain ⟨ψ', φ', χ', W, X, S, hW, hXV, hχ'⟩ := res (g := g) (ψ := ψ) (φ := φ) (χ := χ) (V := V) (V' := V') (s := s) (v := P 0) (ρ := ρ) (δ := δ) B.src B.tgt B.sub B.dχ B.left B.right B.bd ha b3 b2 B.hρ (by linarith) (by linarith) (fun t ht => (l1 t (hbb ht)).1) s1 s2 s3 s4 s5 hv
+  refine ⟨_, ⟨ψ', φ', χ', W, X, S, hW.trans (by rintro _ ⟨t, ht, rfl⟩; exact mU t ht), hXV, fun z => ?_⟩, fun w hw => ?_⟩
+  · rw [hχ' z]; simp only [mul_zero, s4, B.src.zero]
+    rw [mul_div_cancel₀ _ (by exact_mod_cast ha2.ne' : (a : ℂ) ^ 2 ≠ 0), sub_sub_cancel]
   have hw' : (a : ℂ) * w ∈ ball (0 : ℂ) a₂ := by
     rw [mem_ball_zero_iff] at hw ⊢; rw [norm_mul, norm_real, Real.norm_of_nonneg ha.le]; rwa [lt_div_iff₀' ha] at hw
   have u1 := i2 _ (hbb (s3 hw')) _ (hbb (b12 hw')) (by rw [dist_eq_norm]; exact (s6 _ hw').trans_lt (by linarith))
@@ -396,7 +398,7 @@ lemma near1 {g g₀ ψ φ χ : ℂ → ℂ} {U' U V' V : Set ℂ} {c₀ : ℂ} {
 /-- the maps near the limit map -/
 lemma near {g : ℕ → ℂ → ℂ} {g₀ ψ φ χ : ℂ → ℂ} {U' U : ℕ → Set ℂ} {V' V : Set ℂ} {c₀ : ℂ} {r₀ a a₁ a₂ ρ δ₀ : ℝ} (B : Bs g₀ ψ φ χ V' V c₀ r₀ a a₁ a₂ ρ δ₀) (hQ : ∀ n, QL (g n) (U' n) (U n)) (hQ₀ : QL g₀ V' V)
     (hC : ∀ C ⊆ V', IsCompact C → (∀ᶠ n in atTop, C ⊆ U' n) ∧ TendstoUniformlyOn g g₀ atTop C) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n) ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - (χ (ψ (id (a * w))) - 0) / a ^ 2‖ ≤ ε := by
+    ∀ᶠ n in atTop, ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - (χ 0 - a ^ 2 * q 0)) / a ^ 2) ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - (χ (ψ (id (a * w))) - 0) / a ^ 2‖ ≤ ε := by
   have ha := B.ha
   have b1D : closedBall (0 : ℂ) a₁ ⊆ ball 0 1 := closedBall_subset_ball B.a1
   have mψ : MapsTo ψ (ball 0 1) V' := fun w hw => by rw [← B.src.image]; exact mem_image_of_mem ψ hw
@@ -414,11 +416,12 @@ lemma near {g : ℕ → ℂ → ℂ} {g₀ ψ φ χ : ℂ → ℂ} {U' U : ℕ �
   have m2 := i6 _ (mem_image_of_mem g₀ (mem_image_of_mem ψ ht)) _ (n2 _ (mem_image_of_mem ψ ht))
   rwa [(B.dyn t (b1D ht)).2] at m2
 
-/-- **Lemma Z: quadratic-like maps that converge are pairs that converge** -/
-theorem pairs {g : ℕ → ℂ → ℂ} {g₀ : ℂ → ℂ} {U' U : ℕ → Set ℂ} {V' V : Set ℂ} (hQ : ∀ n, QL (g n) (U' n) (U n)) (h0 : ∀ n, 0 ∈ Kf (g n) (U' n)) (hQ₀ : QL g₀ V' V) (h00 : 0 ∈ Kf g₀ V')
+/-- **Lemma Z with its coordinates**: one coordinate `χ` of the target of the limit map gives coordinates of all maps, by translations that tend to `0` -/
+theorem pairs' {g : ℕ → ℂ → ℂ} {g₀ : ℂ → ℂ} {U' U : ℕ → Set ℂ} {V' V : Set ℂ} (hQ : ∀ n, QL (g n) (U' n) (U n)) (hQ₀ : QL g₀ V' V) (h00 : 0 ∈ Kf g₀ V')
     (hC : ∀ C ⊆ V', IsCompact C → (∀ᶠ n in atTop, C ⊆ U' n) ∧ TendstoUniformlyOn g g₀ atTop C) :
-    ∃ (p : ℂ → ℂ) (R ρ : ℝ) (q : ℕ → ℂ → ℂ), Pair p R ρ ∧ p 0 ∈ Kp p ∧ (∀ (y : M) K (h : ℂ ≃ₜ ℂ), Cj p ρ K h y → Hl p h → Cls y g₀ V') ∧ Cv q p R ∧
-      ∀ᶠ n in atTop, Pair (q n) R ρ ∧ q n 0 ∈ Kp (q n) ∧ ∀ (y : M) K (h : ℂ ≃ₜ ℂ), Cj (q n) ρ K h y → Hl (q n) h → Cls y (g n) (U' n) := by
+    ∃ (p χ : ℂ → ℂ) (a R ρ : ℝ) (q : ℕ → ℂ → ℂ), 0 < a ∧ DifferentiableOn ℂ χ V ∧ InjOn χ V ∧ p 0 ∈ Kp p ∧ Cv q p R ∧
+      (∃ ψ₀ φ₀ χ₀ W₀ X₀, Co g₀ ψ₀ φ₀ χ₀ p W₀ X₀ R ρ ∧ W₀ ⊆ V' ∧ X₀ ⊆ V ∧ ∀ z, χ₀ z = (χ z - (χ 0 - a ^ 2 * p 0)) / a ^ 2) ∧
+      ∀ᶠ n in atTop, ∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' (q n) W X R ρ ∧ W ⊆ U' n ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - (χ 0 - a ^ 2 * q n 0)) / a ^ 2 := by
   have hQ₀' := hQ₀
   obtain ⟨⟨ψ, φ, h1, h2, h3⟩, hUc, hUV⟩ := hQ₀'
   obtain ⟨χ, c1, c2, c3, c4⟩ := h2.exists_inv
@@ -453,21 +456,31 @@ theorem pairs {g : ℕ → ℂ → ℂ} {g₀ : ℂ → ℂ} {U' U : ℕ → Set
   have h3V : ∀ t ∈ ball (0 : ℂ) 1, g₀ (ψ t) ∈ V ∧ χ (g₀ (ψ t)) = t ^ 2 := fun t ht => by
     rw [h3 t ht]; exact ⟨mφ (HC.sq_mem_ball ht), c3 _ (HC.sq_mem_ball ht)⟩
   -- the limit
-  obtain ⟨ψ₀, φ₀, χ₀, W₀, X₀, S₀, hW₀⟩ := res (g := g₀) (ψ := ψ) (φ := φ) (χ := χ) (V := V) (V' := V') (s := id) (v := 0) (ρ := ρ) (δ := δ₀) h1 h2 hUV' c1 c3 c4 hr ha b3 b2 d2 e1 e2 (fun t ht => (h3V t (b1D (ball_subset_closedBall ht))).1) differentiableOn_id (fun _ _ _ _ e => e) b12 rfl
+  obtain ⟨ψ₀, φ₀, χ₀, W₀, X₀, S₀, hW₀, hX₀, hχ₀⟩ := res (g := g₀) (ψ := ψ) (φ := φ) (χ := χ) (V := V) (V' := V') (s := id) (v := 0) (ρ := ρ) (δ := δ₀) h1 h2 hUV' c1 c3 c4 hr ha b3 b2 d2 e1 e2 (fun t ht => (h3V t (b1D (ball_subset_closedBall ht))).1) differentiableOn_id (fun _ _ _ _ e => e) b12 rfl
     (fun w hw => by rw [zero_add]; exact (h3V w (b1D (ball_subset_closedBall (b12 hw)))).2) (by rw [norm_zero]; exact e0.le)
   have hW₀' : W₀ ⊆ V' := hW₀.trans (by rintro _ ⟨t, ht, rfl⟩; exact mψ (b1D (ball_subset_closedBall ht)))
   have k0 := (cls_res (y := 0) hQ₀ S₀.ql hW₀').1 h00
   set p : ℂ → ℂ := fun w => (χ (ψ (id (a * w))) - 0) / a ^ 2 with hp
-  have key : ∀ ε > 0, ∀ᶠ n in atTop, ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n) ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - p w‖ ≤ ε :=
+  have key : ∀ ε > 0, ∀ᶠ n in atTop, ∃ q : ℂ → ℂ, (∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - (χ 0 - a ^ 2 * q 0)) / a ^ 2) ∧ ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - p w‖ ≤ ε :=
     fun ε hε => near ⟨h1, h2, hUV', c1, c3, c4, hr, ha, b3, b4, b2, d2, e0, e1, e2, h3V⟩ hQ hQ₀ hC hε
-  obtain ⟨q, q1, q2⟩ := pick (α := ℂ → ℂ) (G := fun n q => ∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n) (d := fun q ε => ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - p w‖ ≤ ε) (fun q e e' h h' w hw => (h' w hw).trans h) key
-  refine ⟨p, a₂ / a, ρ, q, S₀.pair, S₀.zero k0, fun y K h C L => (cls_res hQ₀ S₀.ql hW₀').2 (S₀.cls k0 y.2 C L), ?_, ?_⟩
+  obtain ⟨q, q1, q2⟩ := pick (α := ℂ → ℂ) (G := fun n q => ∃ ψ' φ' χ' W X, Co (g n) ψ' φ' χ' q W X (a₂ / a) ρ ∧ W ⊆ U' n ∧ X ⊆ V ∧ ∀ z, χ' z = (χ z - (χ 0 - a ^ 2 * q 0)) / a ^ 2) (d := fun q ε => ∀ w ∈ ball (0 : ℂ) (a₂ / a), ‖q w - p w‖ ≤ ε) (fun q e e' h h' w hw => (h' w hw).trans h) key
+  refine ⟨p, χ, a, a₂ / a, ρ, q, ha, c1, fun x hx y hy e => by rw [← c4 x hx, ← c4 y hy, e], S₀.zero k0, ?_, ⟨ψ₀, φ₀, χ₀, W₀, X₀, S₀, hW₀', hX₀, fun z => ?_⟩, q1⟩
   · refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => ?_
     filter_upwards [q2 (ε / 2) (half_pos hε)] with n hn w hw
     rw [dist_comm, dist_eq_norm]; exact (hn w hw).trans_lt (by linarith)
-  · filter_upwards [q1] with n hn
-    obtain ⟨ψ', φ', χ', W, X, S, hW⟩ := hn
-    have k1 := (cls_res (y := 0) (hQ n) S.ql hW).1 (h0 n)
-    exact ⟨S.pair, S.zero k1, fun y K h C L => (cls_res (hQ n) S.ql hW).2 (S.cls k1 y.2 C L)⟩
+  · rw [hχ₀ z, hp]; simp only [id, mul_zero, h1.zero, sub_zero]
+    rw [mul_div_cancel₀ _ (by exact_mod_cast ha2.ne' : (a : ℂ) ^ 2 ≠ 0), sub_self, sub_zero]
+
+/-- **Lemma Z: quadratic-like maps that converge are pairs that converge** -/
+theorem pairs {g : ℕ → ℂ → ℂ} {g₀ : ℂ → ℂ} {U' U : ℕ → Set ℂ} {V' V : Set ℂ} (hQ : ∀ n, QL (g n) (U' n) (U n)) (h0 : ∀ n, 0 ∈ Kf (g n) (U' n)) (hQ₀ : QL g₀ V' V) (h00 : 0 ∈ Kf g₀ V')
+    (hC : ∀ C ⊆ V', IsCompact C → (∀ᶠ n in atTop, C ⊆ U' n) ∧ TendstoUniformlyOn g g₀ atTop C) :
+    ∃ (p : ℂ → ℂ) (R ρ : ℝ) (q : ℕ → ℂ → ℂ), Pair p R ρ ∧ p 0 ∈ Kp p ∧ (∀ (y : M) K (h : ℂ ≃ₜ ℂ), Cj p ρ K h y → Hl p h → Cls y g₀ V') ∧ Cv q p R ∧
+      ∀ᶠ n in atTop, Pair (q n) R ρ ∧ q n 0 ∈ Kp (q n) ∧ ∀ (y : M) K (h : ℂ ≃ₜ ℂ), Cj (q n) ρ K h y → Hl (q n) h → Cls y (g n) (U' n) := by
+  obtain ⟨p, χ, a, R, ρ, q, -, -, -, k0, hv, ⟨ψ₀, φ₀, χ₀, W₀, X₀, S₀, hW₀, -, -⟩, h⟩ := pairs' hQ hQ₀ h00 hC
+  refine ⟨p, R, ρ, q, S₀.pair, k0, fun y K h C L => (cls_res hQ₀ S₀.ql hW₀).2 (S₀.cls ((cls_res (y := 0) hQ₀ S₀.ql hW₀).1 h00) y.2 C L), hv, ?_⟩
+  filter_upwards [h] with n hn
+  obtain ⟨ψ', φ', χ', W, X, S, hW, -, -⟩ := hn
+  have k1 := (cls_res (y := 0) (hQ n) S.ql hW).1 (h0 n)
+  exact ⟨S.pair, S.zero k1, fun y K h C L => (cls_res (hQ n) S.ql hW).2 (S.cls k1 y.2 C L)⟩
 
 end MLC.TnE

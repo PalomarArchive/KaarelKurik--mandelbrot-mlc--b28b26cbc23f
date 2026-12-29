@@ -2,6 +2,7 @@ module
 
 public import MLC.WvM
 public import MLC.RgI
+public import MLC.MxB
 
 @[expose] public section
 
@@ -341,7 +342,7 @@ def Stp (j : ℕ) : Set ℂ := closure (Sec (Rb c) (x (j + 1)) (hh (t N) (n N * 
 def Ob (k j : ℕ) : Set ℂ := Stp c N n t t' x j ∩ (f c)^[(j + 1) * n N] ⁻¹' K k
 
 /-- C2 -/
-def Obst : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ i < n N, ∀ k, k = N + 1 ∨ k = N + 2 → ∀ j, ∀ S, S = (f c)^[i] '' Ob c N n t t' K x k j →
+def Obst : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ i < n N, ∀ k, k = N + 1 ∨ k = N + 2 → ∀ j, ∀ S, S = (f c)^[i] '' Ob c N n t t' K x k j →
   IsCompact S ∧ IsConnected S ∧ IsPreconnected Sᶜ ∧ S ⊆ (f c)^[i] '' K N ∧ (f c)^[(j + 1) * n N] '' S = (f c)^[i] '' K k ∧ InjOn (f c)^[i] (closure (Sec' (Rb c) (n N) (y N) (y' N) (t N) (t' N))) ∧
   /- the order of the places -/ closure (Gs c N n t t' x i j) ⊆ closure (Gs c N n t t' x i (j + 1)) ∧ S ⊆ closure (Gs c N n t t' x i (j + 1)) ∧ Disjoint S (Gs c N n t t' x i j) ∧
   /- the flower is before the place 1 -/ (∀ l < n (N + 1) / n N, (f c)^[i + l * n N] '' K (N + 1) ⊆ closure (Gs c N n t t' x i 1)) ∧
@@ -350,8 +351,8 @@ def Obst : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y 
 variable {c N n t t' y y' K x}
 
 /-- a nest with a chain -/
-lemma cx_of (S : Nst c (N + 2) n t t' y y' K) (hN : 1 ≤ N) (C : Chn c N n t t' y K x) : Cx c (y N) (y' N) (y (N + 1)) (y' (N + 1)) (n N) (n (N + 1)) (t N) (t' N) (t (N + 1)) (t' (N + 1)) (K N) (K (N + 1)) x :=
-  ⟨S.lv N hN (by omega), S.lv (N + 1) (by omega) (by omega), S.mono (by omega) (by omega), S.fix (by omega), C.zero, C.step, C.mem, C.inj, C.inn, C.out⟩
+lemma cx_of (S : Nsw c (N + 1) (N + 2) n t t' y y' K) (hN : 1 ≤ N) (C : Chn c N n t t' y K x) : Cx c (y N) (y' N) (y (N + 1)) (y' (N + 1)) (n N) (n (N + 1)) (t N) (t' N) (t (N + 1)) (t' (N + 1)) (K N) (K (N + 1)) x :=
+  ⟨S.lv N hN (by omega), S.lv (N + 1) (by omega) (by omega), S.mono (by omega) (by omega), S.fix (by omega) (by omega), C.zero, C.step, C.mem, C.inj, C.inn, C.out⟩
 
 /-- the band and the obstacle in the two notations -/
 lemma ob_eq (H : Cx c (y N) (y' N) (y (N + 1)) (y' (N + 1)) (n N) (n (N + 1)) (t N) (t' N) (t (N + 1)) (t' (N + 1)) (K N) (K (N + 1)) x) (k j : ℕ) :

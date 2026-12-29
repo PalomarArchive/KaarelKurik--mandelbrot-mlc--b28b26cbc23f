@@ -86,7 +86,7 @@ The way back: leave the cusp, `≥ log N - C`; then from its boundary to depth `
 
 The argument (up for ever against `Δⁿ`, or down to `w_0 ≤ 2π`) is right.
 **A7.** (Six) is stated for rectangles of width `L ≥ 1`. [DL, Theorem 6.1] has `W(R) ≫_{δ,p} 1`, and section 5 has `L ≥ K₁(b,δ)`. Use this here too, with `K* ≥ max(K₀, 20K₁, 7)`. Nothing else changes.
-**The two hypotheses remain.** (A) is open; for its replacement (H4) see `DL-width.md`, section 5.
+**The two hypotheses remain.** (A) is open.
 
 ## What I would still have checked by somebody else
 

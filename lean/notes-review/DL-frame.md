@@ -115,7 +115,7 @@ become `x_0`, their number is at least halved; the numbers of the other letters 
 
 (1*) for `N' = N + C log N` gives `|w_i| ≤ 2^{-(N'-N)}C(1+N') < 1` for `i ≤ N`: **the class is trivial.** For `j = 0` it is the funnel at `B_0`, excluded. So `j ≠ 0`, and the path is `B_0 → α → B_j` along the stems. The state `-α` does not occur (it needs `a = 1 = a'`). So `x_0` is the end of the `gᴺ`-lift, starting in the fixed point `α`, of the path
 `α → z → x_N` along the stem.
-Here `z` = the point of depth `C₀` on the perpendicular to `x_N`, with `C₀` larger than the depth of `α` by 1. (This replaces Lemmas 2.2-2.6 of [DL] in this place.)
+Here `z` = the point of depth `C₀` on the perpendicular to `x_N`, with `C₀` larger than the depth of `α` by 1.
 
 ### 3.5. Contradiction at `α`
 Let `λ^i z` be the end of the `gⁱ`-lift from `α` of the path `α → z`; this path has length `≤ C(1+N)²`.

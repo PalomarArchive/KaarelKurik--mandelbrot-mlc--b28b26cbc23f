@@ -117,8 +117,8 @@ lemma lin_lim {c l : ℂ} (h : Tendsto (fun z : ℂ => c * z) (cocompact ℂ) (�
   refine h3.congr fun n => ?_
   simp only [Function.comp]; push_cast; ring
 
-/-- **a quasiconformal homeomorphism that is the identity near infinity is the principal solution of its coefficient** -/
-theorem princ {D : ℂ ≃ₜ ℂ} {b : BeltramiCoeff} {R : ℝ} (hD : IsQCAnalytic D b) (hR : ∀ z, R < ‖z‖ → D z = z) (hb : ∀ z, R < ‖z‖ → b.μ z = 0) : IsPrincipalSolution b D := by
+/-- **a quasiconformal homeomorphism that is tangent to the identity at infinity is the principal solution of its coefficient** -/
+theorem princ_inf {D : ℂ ≃ₜ ℂ} {b : BeltramiCoeff} {R : ℝ} (hD : IsQCAnalytic D b) (hl : Tendsto (fun z => D z - z) (cocompact ℂ) (𝓝 0)) (hb : ∀ z, R < ‖z‖ → b.μ z = 0) : IsPrincipalSolution b D := by
   obtain ⟨f, hf⟩ := exists_isPrincipalSolution b hb
   have hfq := hf.isQCAnalytic
   set F : ℂ ≃ₜ ℂ := hfq.1.1.homeomorph f
@@ -131,17 +131,22 @@ theorem princ {D : ℂ ≃ₜ ℂ} {b : BeltramiCoeff} {R : ℝ} (hD : IsQCAnaly
   have h3 : ∀ z, D z = α * f z + β := fun z => by have := congrFun hab (F z); rwa [F.symm_apply_apply] at this
   have h4 := hf.tendsto_sub_id_cocompact
   have h5 : Tendsto (fun z : ℂ => (1 - α) * z) (cocompact ℂ) (𝓝 (α * 0 + β)) := by
-    refine ((h4.const_mul α).add_const β).congr' ?_
-    filter_upwards [(isCompact_closedBall (0 : ℂ) R).compl_mem_cocompact] with z hz
-    have h6 := h3 z
-    rw [hR z (by rwa [mem_compl_iff, mem_closedBall_zero_iff, not_le] at hz)] at h6
-    linear_combination -h6
+    have h5 := ((h4.const_mul α).add_const β).sub hl
+    rw [sub_zero] at h5
+    refine h5.congr fun z => ?_
+    rw [h3 z]; ring
   have h7 : α = 1 := by linear_combination -lin_lim h5
   have h8 : β = 0 := by
     simp only [h7, sub_self, zero_mul, one_mul, zero_add] at h5
     exact (tendsto_nhds_unique h5 tendsto_const_nhds)
   have h9 : (D : ℂ → ℂ) = f := by funext z; rw [h3, h7, h8]; ring
   rw [h9]; exact hf
+
+/-- a quasiconformal homeomorphism that is the identity near infinity is the principal solution of its coefficient -/
+theorem princ {D : ℂ ≃ₜ ℂ} {b : BeltramiCoeff} {R : ℝ} (hD : IsQCAnalytic D b) (hR : ∀ z, R < ‖z‖ → D z = z) (hb : ∀ z, R < ‖z‖ → b.μ z = 0) : IsPrincipalSolution b D := by
+  refine princ_inf hD (tendsto_const_nhds.congr' ?_) hb
+  filter_upwards [(isCompact_closedBall (0 : ℂ) R).compl_mem_cocompact] with z hz
+  rw [hR z (by rwa [mem_compl_iff, mem_closedBall_zero_iff, not_le] at hz), sub_self]
 
 /-! ## 3. The gluing -/
 

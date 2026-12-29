@@ -18,7 +18,7 @@ open MLC.HC MLC.Tun
 
 /-- What is left when [Lyu99] is replaced by the direct proof at `∂M`: `Ly.UniqLine`, which is proved (`Ly.uniqLine`), and the citation `Wr.DLSat`. -/
 theorem Bd.mlc_uniq (hU : Ly.UniqLine) (hDL : ∀ b, Wr.DLSat b) : LocallyConnectedSpace M :=
-  have hG := Lg.graphs Ly.mating hU
+  have hG := Lg.graphs Ly.matingF hU
   have O := Bd.out₁_of Tn.dht (Ly.lyu417B_graphs hG) fun F => Ly.transverseB hG F.renorm F.fin F.period
   Bd.mlc_graphs (Tr.ren Tn.dht O) hG hDL
 

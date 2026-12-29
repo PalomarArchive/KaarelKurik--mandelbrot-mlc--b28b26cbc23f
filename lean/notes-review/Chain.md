@@ -126,7 +126,7 @@ The lower bound uses `W_i(V) ≥ w_n/2`, which [Dep] states without proof. *Proo
 | B12 except 8.6 | [PB, 8] | **none** |
 | (GR) | [Fr, 2] | two |
 
-Outside the chain, not needed: [Fr, 3-5], [Br, 4, 5], `ClaimA-*`, `DL-width.md`, (R4) in the uniform form.
+Outside the chain, not needed: [Fr, 3-5], [Br, 4, 5], `ClaimA-*`, (R4) in the uniform form.
 
 ## 5. What rests on literature that nobody here proved
 

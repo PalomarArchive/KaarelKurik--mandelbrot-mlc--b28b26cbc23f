@@ -21,7 +21,7 @@ namespace MLC.Pn
 open MLC.StarRot MLC.Prim MLC.Funnel MLC.Surf MLC.CanonProof MLC.Nc MLC.Tw MLC.Fl MLC.Wd MLC.Rg MLC.FinOrb
 open MLC.Tun (Kn)
 
-theorem marks_all : MarkS fun _ => True := fun b c n t t' ρ y H J l p _ U C L Y pr fs is _ S => by
+theorem marks_all : MarkS fun _ => True := fun b c n t t' ρ y J l p _ H U C L Y pr fs is _ S => by
   obtain ⟨d, N, n', s, s', σ, v, q, _, θ, Θs, -, rfl, M⟩ := stage_marks H S
   refine ⟨d, n', s, s', σ, v, l - (J - 1), q, ‹_›, _, θ, Θs, M.lvs, by have := M.two_le; omega, M.per, M.top, M.nest, M.bdd, M.pair 0, M.mrk, M.tm, M.fill_sub, M.maps, ?_⟩
   rintro z ⟨i, rfl⟩ j hj

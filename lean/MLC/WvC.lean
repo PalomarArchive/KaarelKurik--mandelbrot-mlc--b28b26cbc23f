@@ -1,6 +1,7 @@
 module
 
 public import MLC.WvB
+public import MLC.MxB
 
 @[expose] public section
 
@@ -394,14 +395,14 @@ structure Chn (x : ℕ → ℂ) : Prop where
   out : ∀ j, Ld (Rb c) (hh (t N) (n N * (j + 1)) (t (N + 1))) (x (j + 1)) ∧ Ld (Rb c) (hh (t' N) (n N * (j + 1)) (t' (N + 1))) (x (j + 1))
 
 /-- C1 -/
-def Marks : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → ∃ x, Chn c N n t t' y K x
+def Marks : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → ∃ x, Chn c N n t t' y K x
 
 /-- **The chain of the preimages of the center.** -/
 theorem marks : Marks c N n t t' y y' K := fun S hN => by
   have L := S.lv N hN (by omega)
   have L₂ := S.lv (N + 1) (by omega) (by omega)
   have h := S.mono (i := N) (j := N + 1) (by omega) (by omega)
-  have hv := S.fix (k := N) (by omega)
+  have hv := S.fix (k := N) (by omega) (by omega)
   obtain ⟨p', b0, -, -, b3, b4, b5, -⟩ := base L L₂ h hv
   have I0 : Inv c (y N) (y' N) (n N) (t N) (t' N) (t (N + 1)) (t' (N + 1)) (K N) 0 (y (N + 1)) :=
     ⟨(L.deeper L₂ h).2.1, by simpa [hh_zero] using L₂.A.C.land, by simpa [hh_zero] using L₂.A.C.land', by simpa using b3, by simpa using b4, by simpa [hh_zero] using L₂.A.C.crit⟩
@@ -499,7 +500,7 @@ section levels
 variable (c : ℂ) (N : ℕ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (K : ℕ → Set ℂ)
 
 /-- E1: all words of digits that begin with `l` equal digits are behind the place `g`, if `l ≥ g + q` -/
-def Pos : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → ∀ g l, g + n (N + 1) / n N ≤ l → ∀ ρ ∈ Icc (t N) (t' N),
+def Pos : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → ∀ g l, g + n (N + 1) / n N ≤ l → ∀ ρ ∈ Icc (t N) (t' N),
   hh (t N) (n N * l) ρ < hh (t N) (n N * (g + 1)) (t' (N + 1)) ∧ hh (t' N) (n N * (g + 1)) (t (N + 1)) < hh (t' N) (n N * l) ρ
 
 theorem pos : Pos c N n t t' y y' K := fun S hN g l hgl ρ hρ => by
@@ -511,7 +512,7 @@ theorem pos : Pos c N n t t' y y' K := fun S hN g l hgl ρ hρ => by
   have hP := L.hn
   rw [hq, Nat.mul_div_cancel_left _ hP] at hgl
   obtain ⟨q, rfl⟩ : ∃ a, q = a + 1 := ⟨q - 1, by have : q ≠ 0 := fun h0 => (by rw [h0, mul_zero] at hq; have := L₂.hn; omega); omega⟩
-  obtain ⟨g1, g2⟩ := gap_low L L₂ h (S.fix (by omega)) hq
+  obtain ⟨g1, g2⟩ := gap_low L L₂ h (S.fix (by omega) (by omega)) hq
   have r : (0 : ℝ) < 2 ^ (n N * (g + 1)) := by positivity
   have e1 : (2 : ℝ) ^ (n N * q) * 2 ^ (n N * (g + 1)) ≤ 2 ^ (n N * l) := by
     rw [← pow_add, ← mul_add]; exact pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_left _ (by omega))

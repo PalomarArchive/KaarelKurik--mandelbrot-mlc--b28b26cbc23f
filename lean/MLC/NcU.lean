@@ -85,22 +85,22 @@ structure Sqz {p : ℕ} [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p �
     ENNReal.ofReal (2 * ϑ) * lm D.XH {ℓ | ℓ ∈ G ∧ ℓ.1 = a ∧ ¬ ∀ c, Pw.Leaf (fun w => P (A a).e (E.Φ (a, true) w)) ℓ.2 c → ∃ g u v, Good U C fs is (s * p) (A a) Pt c g u v} ≤ ENNReal.ofReal (∑ a ∈ Ax x, D.XH a + (ϑ ^ 2 * (D₀ b * K) + 3 * κ))
 
 /-- `AL` for the towers with a base `J` that satisfies `𝒥`; `Wd.AL` is the case `𝒥 = True` (`al_iff`) -/
-def ALon (𝒥 : ℕ → Prop) : Prop := ∀ (b : ℕ) (δ : ℝ), 0 < δ → δ < 1 → ∃ (T : ℕ) (δ₁ : ℝ), 0 < δ₁ ∧ ∀ m : ℕ, ∃ K₀ : ℝ, ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ), Lvs b c n t t' ρ y →
-  ∀ (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is → 100 ≤ p ∨ J = 0 → p ≤ b ^ m →
+def ALon (𝒥 : ℕ → Prop) : Prop := ∀ (b : ℕ) (δ : ℝ), 0 < δ → δ < 1 → ∃ (T : ℕ) (δ₁ : ℝ), 0 < δ₁ ∧ ∀ m : ℕ, ∃ K₀ : ℝ, ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (J l p : ℕ) [NeZero p], Lvm b c (l + 1) n t t' ρ y →
+  ∀ (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is → 100 ≤ p ∨ J = 0 → p ≤ b ^ m →
   ∀ (h : ZMod p → ℝ) (P : ZMod p → ℂ → ℂ) (D : Canon (U 0) (C 0) (fun i => 1 / h i) 53) (E : D.Quads h P) (K : ℝ), K₀ ≤ K → Ready c n J p U C Y pr is h P D E T δ₁ K →
   ∃ (a : Arc P h) (W : ℝ) (Φ : ℂ → ℂ) (X : Set ℝ), K / 6 ≤ W ∧ Wave U C L fs is a W δ (s0 (n (l + 1) / n l)) Φ X
 
 lemma al_iff : ALon (fun _ => True) ↔ AL := by simp only [ALon, AL, forall_const]
 
 /-- **The star package**: the statement that is left for `AL`. The numbers are chosen in the order `b`; `T`; `m`; `κ`. -/
-def SqzEx (𝒥 : ℕ → Prop) : Prop := ∀ b : ℕ, ∃ T : ℕ, ∀ m : ℕ, ∃ κ : ℝ, 0 ≤ κ ∧ ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ), Lvs b c n t t' ρ y →
-  ∀ (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is → p ≤ b ^ m →
+def SqzEx (𝒥 : ℕ → Prop) : Prop := ∀ b : ℕ, ∃ T : ℕ, ∀ m : ℕ, ∃ κ : ℝ, 0 ≤ κ ∧ ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (J l p : ℕ) [NeZero p], Lvm b c (l + 1) n t t' ρ y →
+  ∀ (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), 𝒥 J → Stage c n J l p U C L Y pr fs is → p ≤ b ^ m →
   ∀ (h : ZMod p → ℝ) (P : ZMod p → ℂ → ℂ) (D : Canon (U 0) (C 0) (fun i => 1 / h i) 53) (E : D.Quads h P) (δ₁ K : ℝ), 2 ≤ K → Ready c n J p U C Y pr is h P D E T δ₁ K →
   ∃ A I Ax NB O G q₁, Sqz U C L fs is D E b (s0 (n (l + 1) / n l)) (T * p) K κ A I Ax NB O G q₁
 
 /-! ## 3. The total weight -/
 
-theorem sum_XH_ge {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} (H : Lvs b c n t t' ρ y) {J l p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ} (Z : Stage c n J l p U C L Y pr fs is)
+theorem sum_XH_ge {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] (H : Lvm b c (l + 1) n t t' ρ y) {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ} (Z : Stage c n J l p U C L Y pr fs is)
     (hp : 100 ≤ p ∨ J = 0) {h : ZMod p → ℝ} {P : ZMod p → ℂ → ℂ} {D : Canon (U 0) (C 0) (fun i => 1 / h i) 53} {E : D.Quads h P} {T : ℕ} {δ₁ K : ℝ} (hK : 0 ≤ K) (R : Ready c n J p U C Y pr is h P D E T δ₁ K) :
     6 / 25 * (p * K) - (27 * p + 4) ≤ ∑ a, D.XH a := by
   have hY : ∀ i, C 0 i ⊆ Y 0 := fun i z hz => by rw [Z.fl] at hz; exact hz.1
@@ -235,7 +235,7 @@ theorem al_of_sqz {𝒥 : ℕ → Prop} (H : SqzEx 𝒥) : ALon 𝒥 := by
   refine ⟨T, β, b0, fun m => ?_⟩
   obtain ⟨κ, hκ, H⟩ := H m
   set M : ℝ := (b : ℝ) ^ m with hM
-  refine ⟨2 + 100 * (27 * M + 4 + κ + 3 * M * κ + κ / (100 * β) + κ) + 36 * κ / (ϑ * δ), fun c n t t' ρ y Hl J l p _ U C L Y pr fs is hJ Z hp hpm h P D E K hK R => ?_⟩
+  refine ⟨2 + 100 * (27 * M + 4 + κ + 3 * M * κ + κ / (100 * β) + κ) + 36 * κ / (ϑ * δ), fun c n t t' ρ y J l p _ Hl U C L Y pr fs is hJ Z hp hpm h P D E K hK R => ?_⟩
   have m0 : 0 ≤ M := by positivity
   have k1 : 0 ≤ κ / (100 * β) := by positivity
   have k2 : 0 ≤ 36 * κ / (ϑ * δ) := by positivity
@@ -244,7 +244,7 @@ theorem al_of_sqz {𝒥 : ℕ → Prop} (H : SqzEx 𝒥) : ALon 𝒥 := by
   have hp0 : (0 : ℝ) ≤ p := by positivity
   have k4 : p * κ ≤ M * κ := mul_le_mul_of_nonneg_right hpM hκ
   have K2 : 2 ≤ K := by linarith
-  obtain ⟨A, I, Ax, NB, O, G, q₁, S⟩ := H c n t t' ρ y Hl J l p U C L Y pr fs is hJ Z hpm h P D E β K K2 R
+  obtain ⟨A, I, Ax, NB, O, G, q₁, S⟩ := H c n t t' ρ y J l p Hl U C L Y pr fs is hJ Z hpm h P D E β K K2 R
   refine sqz_wave (c₀ := 27 * p + 4) (β := β) (ϑ := ϑ) S R.pos hκ (by linarith) (sum_XH_ge Hl Z hp (by linarith) R) (by positivity) R.esc b0 (b1.trans (min_le_left _ _)) t0 t1 hδ (b1.trans (min_le_right _ _)) t2 (by linarith) ?_
   have k5 : 36 * κ / (ϑ * δ) ≤ K := by linarith
   rw [div_le_iff₀ (by positivity)] at k5

@@ -120,7 +120,7 @@ theorem dhRen_of_copy {n : ℕ} {t t' : ℝ} {r c : ℂ} (P : Po n t t' r) (hc :
 
 /-- the accepted facts and the sizes for the constructed tuning data; all proved -/
 theorem out : Bd.Out₀ (Tn.TT Tn.dht) :=
-  have hG := Lg.graphs Ly.mating Ly.uniqLine
+  have hG := Lg.graphs Ly.matingF Ly.uniqLine
   Bd.out₁_of Tn.dht (Ly.lyu417B_graphs hG) fun F => Ly.transverseB hG F.renorm F.fin F.period
 
 /-- **a renormalization in the sense of `Renorm` is one in the sense of [DL]**, if all cycles of `f_c` repel -/

@@ -1,6 +1,7 @@
 module
 
 public import MLC.WdH
+public import MLC.MxB
 
 public section
 
@@ -20,7 +21,7 @@ open MLC.Prim (fill)
 open MLC.Btt (Rb)
 
 /-- the first `N` levels of a nest -/
-lemma nst_cut {c : ℂ} {N N' : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} (S : Nst c N' n t t' y y' K) (h0 : 1 ≤ N) (h : N ≤ N') : Nst c N n t t' y y' K :=
+lemma nst_cut {c : ℂ} {L N N' : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} (S : Nsw c L N' n t t' y y' K) (h0 : 1 ≤ N) (h : N ≤ N') : Nsw c L N n t t' y y' K :=
   ⟨h0, S.zero, fun k hk => S.lt k (by omega), fun k hk => S.dvd k (by omega), fun k h1 h2 => S.lv k h1 (by omega), fun k h1 h2 => S.sat k h1 (by omega), fun k hk => S.per k (by omega)⟩
 
 lemma dvd_s0 (q : ℕ) : q ∣ Wd.s0 q := Dvd.intro _ rfl

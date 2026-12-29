@@ -3,6 +3,9 @@
 __pycache__/
 *.pyc
 
+# an old clone of Tau Ceti; now a dependency that Lake fetches
+/lean/vendor/TauCeti
+
 # papers by other people (copyright): keep them locally, not in the history
 *.pdf
 /papers/

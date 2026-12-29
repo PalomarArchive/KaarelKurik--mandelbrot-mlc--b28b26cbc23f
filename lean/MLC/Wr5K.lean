@@ -53,7 +53,7 @@ lemma per_s (s : ℕ) : n (J - 1) * (s * p) = s * n l := by rw [← H.stage.per]
 /-- the component `Cmp` lies in the base -/
 lemma cmp_yk (s : ℕ) : Cmp c n l (i + 1) (s * n l) ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 (s * p) := by
   have h1 := H.stage.one_le
-  obtain ⟨z, hz⟩ := (bsh_cont (H.lvs.ch l h1) (i + 1)).2.1.nonempty
+  obtain ⟨z, hz⟩ := (bsh_cont (H.lvs.ch l h1 (by omega)) (i + 1)).2.1.nonempty
   have h2 := comp_yk H.lvs (m := l - 1) (per_s H s) (by have := H.stage.le; omega) (yk_le (base_inv H.lvs J _) (s * p) (bsh_base H hz))
   rw [Nat.sub_add_cancel h1] at h2
   rw [cmp_eq H.lvs h1 hz]; exact h2
@@ -107,7 +107,7 @@ theorem first_part {s : ℕ} {Pq : ℂ → ℂ} {c₁ g : Cv} {u v : ℝ} (hlen 
     have h3 := Wv.pr_ft Tw H.stage.proj (s * p) z (BU hz).1
     rw [← iterate_mul, per_s H] at h3
     rw [mem_preimage, ← h3]
-    exact Pt.bsh_lit (H.lvs.ch (l + 1) (by omega)) _ hj.2
+    exact Pt.bsh_lit (H.lvs.ch (l + 1) (by omega) (by omega)) _ hj.2
 
 variable {h₃ : ℝ} {P₃ : ℂ → ℂ} {D K' : Set ℂ} {r E : ℂ → ℂ} {s : ℕ}
 
@@ -152,7 +152,7 @@ theorem stp (hS : Snd c n l (i + 1) (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p
 lemma thin_lit {j : ℕ} (hj : j < s) : (f c)^[i] '' Ob c l n t t' K x (l + 2) j ⊆ (f c)^[s * n l] ⁻¹' Lit c (n (l + 2)) := fun z hz => by
   obtain ⟨-, w, hw, e⟩ := ob_pet H.nst H.stage.one_le H.chn H.i_lt (Or.inr rfl) hj hz
   rw [mem_preimage, e]
-  exact Pt.bsh_lit (H.lvs.ch (l + 2) (by omega)) _ (petal_bsh H.lvs H.nst (l := l + 2) (by omega) (by omega) (a := i + (s - j - 1) * n l + 1) rfl (mem_image_of_mem _ hw))
+  exact petal_lit H.lvs H.nst (by omega) _ (mem_image_of_mem _ hw)
 end
 
 /-- **E5.** -/
@@ -230,7 +230,7 @@ theorem case1 : Case1 b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ �
   have lit₂ := thin_lit H (pl' _ mq').1 s2'
   have y₁ := inY (pl' _ mq).1 s1 s2
   have y₂ := inY (pl' _ mq').1 s1' s2'
-  obtain ⟨cl₁, cl₂⟩ := comp_cl H.lvs H.stage (l + 1) (s * p) (s * n l) (pr (s * p) (r (β τ)))
+  obtain ⟨cl₁, cl₂⟩ := comp_cl H.lvs H.stage (m := l + 1) le_rfl (s * p) (s * n l) (pr (s * p) (r (β τ)))
   obtain ⟨κ, p1, p2, p3⟩ := isl_step (U := U (s * p)) (inter_subset_inter_right _ (preimage_mono (connectedComponentIn_subset _ _))) cl₁ cl₂ g hub.le α1 αU αg s1 s1' ⟨y₁, by
       rw [mem_preimage, ← βr τ s1]; exact mem_connectedComponentIn lit₁⟩ ⟨⟨y₂, by rw [mem_preimage, ← βr τ' s1']; exact lit₂⟩, fun h => by
       have h2 := h.2

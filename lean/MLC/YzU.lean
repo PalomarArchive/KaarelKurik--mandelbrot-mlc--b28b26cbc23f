@@ -2,6 +2,7 @@ module
 
 public import MLC.YzG
 public import MLC.YzP
+public import MLC.YzS
 
 public section
 
@@ -48,31 +49,34 @@ lemma ray_piece {φ s u : ℝ} (hs : 0 < s) (hs' : s < (1 / 2) ^ m) (hu : 0 < u)
   have h3 : Cm Θ c univ m (Rb c φ s) = P Θ m c x := by rw [← Z.P_eq' (by rw [X.gr _ _ hs]; exact hs')]; exact P_same h
   rw [← h3, h2]; exact mem_connectedComponentIn (Z.ray_off hu hu' h1)
 
+/-- the levels in a piece; the base point need not be in the filled set -/
+lemma P_gr' (hx : Gr c x < (1 / 2) ^ m) {w : ℂ} (hw : w ∈ P Θ m c x) : Gr c w < (1 / 2) ^ m := by rw [Z.P_eq' hx] at hw; exact cm_gr hw
+
 /-- the closure of a piece contains with a point of a ray all lower points of this ray -/
-lemma ray_down (hx : x ∈ fill c) {φ s u : ℝ} (hs : 0 < s) (hsu : s ≤ u) (h : Rb c φ u ∈ closure (P Θ m c x)) : Rb c φ s ∈ closure (P Θ m c x) := by
+lemma ray_down (hx : Gr c x < (1 / 2) ^ m) {φ s u : ℝ} (hs : 0 < s) (hsu : s ≤ u) (h : Rb c φ u ∈ closure (P Θ m c x)) : Rb c φ s ∈ closure (P Θ m c x) := by
   have X := Z.dyn
   rcases hsu.eq_or_lt with rfl | hsu
   · exact h
   have hu := hs.trans hsu
   have hu' : u ≤ (1 / 2) ^ m := by
-    have : closure (P Θ m c x) ⊆ {w | Gr c w ≤ (1 / 2) ^ m} := closure_minimal (fun w hw => (Z.P_gr hx hw).le) (isClosed_le X.gc continuous_const)
+    have : closure (P Θ m c x) ⊆ {w | Gr c w ≤ (1 / 2) ^ m} := closure_minimal (fun w hw => (Z.P_gr' hx hw).le) (isClosed_le X.gc continuous_const)
     have := this h; rwa [mem_ofPred_eq, X.gr _ _ hu] at this
   refine mem_closure_iff_nhds.2 fun O hO => ?_
   have h1 : ContinuousAt (fun θ : ℝ => Rb c θ s) φ := ContinuousAt.comp (g := fun q : ℝ × ℝ => Rb c q.1 q.2) (f := fun θ : ℝ => (θ, s)) (X.cont.continuousAt ((isOpen_univ.prod isOpen_Ioi).mem_nhds ⟨mem_univ _, hs⟩)) (by fun_prop)
   obtain ⟨ε, hε, h2⟩ := Metric.eventually_nhds_iff_ball.1 (h1.eventually_mem hO)
   obtain ⟨_, ⟨⟨θ, v⟩, ⟨h3, h4⟩, rfl⟩, h5⟩ := mem_closure_iff.1 h _ (X.opn (ball φ ε ×ˢ Ioi s) (fun q hq => ⟨mem_univ _, hs.trans hq.2⟩) (isOpen_ball.prod isOpen_Ioi)) ⟨(φ, u), ⟨mem_ball_self hε, hsu⟩, rfl⟩
   have h4 : s < v := h4
-  have h6 := Z.P_gr hx h5
+  have h6 := Z.P_gr' hx h5
   rw [X.gr _ _ (hs.trans h4)] at h6
   exact ⟨_, h2 θ h3, Z.ray_piece (hs.trans h4) h6 hs (hsu.trans_le hu') h5⟩
 
-/-- **a high point in each component of the lifted ring** -/
-theorem good {k r : ℕ} (hv : x ∈ fill c) (ho : ∀ n, (f c)^[n] x ≠ α) {y : ℂ} (hy : y ∈ P Θ (n + k) c x) (hy' : (f c)^[k] y ∈ P Θ n c ((f c)^[k] x) \ closure (P Θ (n + r) c ((f c)^[k] x))) :
+/-- **a high point in each component of the lifted ring**; the inner set is the union of the closures of finitely many pieces -/
+theorem good {k r : ℕ} {F : Set ℂ} (hF : F.Finite) (hFK : ∀ q ∈ F, Gr c q < (1 / 2) ^ (n + r)) (hv : x ∈ fill c) (ho : ∀ n, (f c)^[n] x ≠ α) {y : ℂ} (hy : y ∈ P Θ (n + k) c x) (hy' : (f c)^[k] y ∈ P Θ n c ((f c)^[k] x) \ Kp Θ (n + r) c F) :
     ∃ φ t : ℝ, 3 / 4 * (1 / 2) ^ (n + k) ≤ t ∧ t < (1 / 2) ^ (n + k) ∧
-      Rb c φ t ∈ connectedComponentIn (P Θ (n + k) c x ∩ (f c)^[k] ⁻¹' (P Θ n c ((f c)^[k] x) \ closure (P Θ (n + r) c ((f c)^[k] x)))) y := by
+      Rb c φ t ∈ connectedComponentIn (P Θ (n + k) c x ∩ (f c)^[k] ⁻¹' (P Θ n c ((f c)^[k] x) \ Kp Θ (n + r) c F)) y := by
   have X := Z.dyn
   set v := (f c)^[k] x with hvd
-  set A := P Θ (n + k) c x ∩ (f c)^[k] ⁻¹' (P Θ n c v \ closure (P Θ (n + r) c v)) with hA
+  set A := P Θ (n + k) c x ∩ (f c)^[k] ⁻¹' (P Θ n c v \ Kp Θ (n + r) c F) with hA
   have hvK : v ∈ fill c := by
     have : ∀ i, (f c)^[i] x ∈ fill c := fun i => by
       induction i with
@@ -80,7 +84,7 @@ theorem good {k r : ℕ} (hv : x ∈ fill c) (ho : ∀ n, (f c)^[n] x ≠ α) {y
       | succ i ih => rw [Function.iterate_succ_apply']; exact X.PK _ ih
     exact this k
   have hcf := iter_cont c k
-  have hAo : IsOpen A := Z.P_open.inter ((Z.P_open.sdiff isClosed_closure).preimage hcf)
+  have hAo : IsOpen A := Z.P_open.inter ((Z.P_open.sdiff (Kp_closed hF)).preimage hcf)
   have hyA : y ∈ A := ⟨hy, hy'⟩
   set Ω := connectedComponentIn A y with hΩ
   have hΩo : IsOpen Ω := hAo.connectedComponentIn
@@ -105,10 +109,11 @@ theorem good {k r : ℕ} (hv : x ∈ fill c) (ho : ∀ n, (f c)^[n] x ≠ α) {y
       rw [Function.iterate_add_apply]; exact (Z.G_K hak).1 (Z.P_clos h2 h3)
     by_cases h2 : a ∈ P Θ (n + k) c x
     · by_cases h3 : (f c)^[k] a ∈ P Θ n c v
-      · have h4 : (f c)^[k] a ∈ closure (P Θ (n + r) c v) := by by_contra h4; exact haA ⟨h2, h3, h4⟩
+      · obtain ⟨q, hq, h4⟩ : ∃ q ∈ F, (f c)^[k] a ∈ closure (P Θ (n + r) c q) := by
+          by_contra h4; exact haA ⟨h2, h3, fun h5 => h4 (mem_Kp.1 h5)⟩
         refine Or.inr (key _ _ h4 fun h5 => ?_)
         obtain ⟨w, hw1, hw2⟩ := mem_closure_iff.1 hacl _ (Z.P_open.preimage hcf) h5
-        exact (hΩA hw2).2.2 (subset_closure hw1)
+        exact (hΩA hw2).2.2 (mem_Kp.2 ⟨q, hq, subset_closure hw1⟩)
       · refine Or.inl (key _ _ ?_ h3)
         exact closure_mono (by rintro _ ⟨w, hw, rfl⟩; exact (hΩA hw).2.1) (image_closure_subset_closure_image hcf (mem_image_of_mem _ hacl))
     · exact Or.inl ((Z.G_K haK).1 (Z.P_clos (closure_mono (hΩA.trans inter_subset_left) hacl) h2))
@@ -122,9 +127,10 @@ theorem good {k r : ℕ} (hv : x ∈ fill c) (ho : ∀ n, (f c)^[n] x ≠ α) {y
     have h2 : Rb c φ u ∈ P Θ (n + k) c x := Z.ray_piece hτ hτ' hu0 hu' (by rw [← e]; exact (hΩA h1).1)
     refine ⟨h2, ?_, fun h3 => (hΩA h1).2.2 ?_⟩
     · rw [hvd, ← Z.img_iter hv ho k n]; exact mem_image_of_mem _ h2
-    · rw [X.step_iter k φ u hu0] at h3
-      have h4 := Z.ray_down hvK (s := 2 ^ k * τ) (by positivity) (mul_le_mul_of_nonneg_left hu (by positivity)) h3
-      rw [← X.step_iter k φ τ hτ, ← e] at h4; exact h4
+    · obtain ⟨q, hq, h3⟩ := mem_Kp.1 h3
+      rw [X.step_iter k φ u hu0] at h3
+      have h4 := Z.ray_down (hFK q hq) (s := 2 ^ k * τ) (by positivity) (mul_le_mul_of_nonneg_left hu (by positivity)) h3
+      rw [← X.step_iter k φ τ hτ, ← e] at h4; exact mem_Kp.2 ⟨q, hq, h4⟩
   refine ⟨φ, max τ (3 / 4 * (1 / 2) ^ (n + k)), le_max_right _ _, max_lt hτ' (by linarith), ?_⟩
   have hc : IsPreconnected (Rb c φ '' Ico τ ((1 / 2) ^ (n + k))) := isPreconnected_Ico.image _ ((X.cray φ).mono fun u hu => hτ.trans_le hu.1)
   rw [hΩ, connectedComponentIn_eq h1]

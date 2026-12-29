@@ -15,8 +15,8 @@ public section
 
 Paper proof: `notes-review/Trans-proof.md`. No hypothesis on fibers and no field of `SchFacts` is used.
 * `pieces`: the parameter pieces of a nonrenormalizable `d ∈ Mrep` shrink to `d`, for each base with a root (from `Yoc.exh`, `Yoc.exTimes`, `Yoc.transfer`);
-* **`trans_tuned`**: if the pieces of `d` shrink and `τ` is the tuning map of a portrait, `M` is locally connected at `τ(d) ∈ Mrep`;
-* **`ren_words`**, **`ren : Bd.Ren`**: the finitely renormalizable parameters. -/
+* **`cuts_tuned`**: if the pieces of `d` shrink and `τ` is the tuning map of a portrait, `τ(d) ∈ Mrep` is cut from all points of `M` outside a countable set;
+* **`word_cuts`**, **`ren_words`**, **`ren : Bd.Ren`**: the finitely renormalizable parameters. -/
 
 open Set Filter Topology Metric Complex
 
@@ -115,9 +115,9 @@ theorem pair_sides {d : M} (Bs : Base Θ W α) (R : Root Θ W α n₀ t₀ t₀'
   · subst h; exact absurd (single hv l1 c1 c2) c3
   · exact ⟨m, θ', θ, ⟨v, hv⟩, h, l2, l1, o2, o1, n1, n2, by rw [show cut Phi θ' θ ((⟨v, hv⟩ : M) : ℂ) = _ from hsymm]; exact c3⟩
 
-/-- **From `d` to `τ(d)`.** -/
-theorem trans_tuned {d : M} (hd : (d : ℂ) ∈ Mrep) (hQ : ∀ {Θ W α n t t' r}, Base Θ W α → Root Θ W α n t t' r → (d : ℂ) ∈ W → (⋂ m, Q Θ W m d).Subsingleton) (P : Po n t t' r) (H : Tuned n t t' r τ)
-    (hc : ((τ d : M) : ℂ) ∈ Mrep) : LCAt (τ d) := by
+/-- **From `d` to `τ(d)`**: `τ(d)` is cut from all points of `M` outside a countable set -/
+theorem cuts_tuned {d : M} (hd : (d : ℂ) ∈ Mrep) (hQ : ∀ {Θ W α n t t' r}, Base Θ W α → Root Θ W α n t t' r → (d : ℂ) ∈ W → (⋂ m, Q Θ W m d).Subsingleton) (P : Po n t t' r) (H : Tuned n t t' r τ)
+    (hc : ((τ d : M) : ℂ) ∈ Mrep) : ∃ E : Set ℂ, E.Countable ∧ ∀ y ∈ M, y ∉ E → y ≠ (τ d : M) → Cutp M (τ d : M) y := by
   obtain ⟨Θ, W, α, Bs, hdW, n₀, t₀, t₀', r₀, R, hW⟩ := exists_base_eq hd
   obtain ⟨A, B, E⟩ := TnL.exists_ends P
   have hd4 : d ≠ q4 := fun e => quarter_out R.po (by
@@ -126,7 +126,7 @@ theorem trans_tuned {d : M} (hd : (d : ℂ) ∈ Mrep) (hQ : ∀ {Θ W α n t t' 
     rwa [this] at h1)
   let F : Set ℂ := {r} ∪ (fun e : M => ((τ e : M) : ℂ)) '' {e | ¬ Inf e ∨ (e : ℂ) = r₀}
   have hF : F.Countable := (countable_singleton r).union (((notInf_countable.union (countable_singleton r₀)).preimage Subtype.val_injective).image _)
-  refine (Bd.cik_iff (τ d)).1 (cik_of_cuts Btt.conn_M.isPreconnected isCompact_M (τ d).2 hF fun y hy hyF hyd => ?_)
+  refine ⟨F, hF, fun y hy hyF hyd => ?_⟩
   by_cases hyT : y ∈ Co n t t' r
   swap; · exact cut_out P (tau_mem H d) (tau_ne H hd4) (inf_of hc) hy (fun h => hyF (Or.inl h)) hyT
   rw [← H.img] at hyT
@@ -151,8 +151,9 @@ theorem trans_tuned {d : M} (hd : (d : ℂ) ∈ Mrep) (hQ : ∀ {Θ W α n t t' 
   · have heO : (e : ℂ) ∉ WP Phi (S 1 0 1 a) (S 1 0 1 b) v := fun h1 => hdO (s1.2 (hiff.1 (s2.1 h1)))
     exact two_sides v.2 l1 l2 hlt (by linarith [ha.unit.1, hb.unit.2]) cd ce hdO heO
 
-/-- **The parameters of `Mrep` that are not infinitely renormalizable**, for the constructed tuning data: take the longest word -/
-theorem ren_words (hT : Tun.DHT) (L : Lit.LitRen (Tn.TT hT)) (c : M) (hc : (c : ℂ) ∈ Mrep) (hr : ¬ (Tn.TT hT).InfRen c) : LCAt c := by
+/-- **The parameters of `Mrep` that are not infinitely renormalizable**, for the constructed tuning data: take the longest word. Such a parameter is not renormalizable, or it is cut from all points of `M` outside a countable set. -/
+theorem word_cuts (hT : Tun.DHT) (L : Lit.LitRen (Tn.TT hT)) (c : M) (hc : (c : ℂ) ∈ Mrep) (hr : ¬ (Tn.TT hT).InfRen c) :
+    (∀ p, ¬ Renorm (c : ℂ) p) ∨ ∃ E : Set ℂ, E.Countable ∧ ∀ y ∈ M, y ∉ E → y ≠ c → Cutp M c y := by
   obtain ⟨w, hw, hmax⟩ := (not_infinite.1 hr).exists_maximalFor List.length _ ⟨[], c, rfl⟩
   obtain ⟨d, hd⟩ := hw
   have hdN : ∀ p, ¬ Renorm (d : ℂ) p := fun p hp => by
@@ -163,13 +164,17 @@ theorem ren_words (hT : Tun.DHT) (L : Lit.LitRen (Tn.TT hT)) (c : M) (hc : (c : 
     simp at h4; exact hu h4
   rcases List.eq_nil_or_concat w with rfl | ⟨w', i, rfl⟩
   · obtain rfl : d = c := hd
-    exact Yoc.core_lc d hc hdN
+    exact .inl hdN
   · obtain ⟨s, s', P, H, -⟩ := (Tn.sys hT).word hT w' i
     rw [List.concat_eq_append] at hd
     rw [← hd] at hc ⊢
     have hd4 : d ≠ q4 := fun e => P.root (by rw [← H.root, ← e]; exact hc.2.1)
     have hdR := mrep_of_res (Tn.npos P) hc (H.cls d (Or.inl hd4))
-    exact trans_tuned hdR (fun B R hW => pieces B R hW hdR hdN) P H hc
+    exact .inr (cuts_tuned hdR (fun B R hW => pieces B R hW hdR hdN) P H hc)
+
+/-- `M` is locally connected at these parameters -/
+theorem ren_words (hT : Tun.DHT) (L : Lit.LitRen (Tn.TT hT)) (c : M) (hc : (c : ℂ) ∈ Mrep) (hr : ¬ (Tn.TT hT).InfRen c) : LCAt c :=
+  (word_cuts hT L c hc hr).elim (Yoc.core_lc c hc) fun ⟨_, hE, h⟩ => (Bd.cik_iff c).1 (cik_of_cuts Btt.conn_M.isPreconnected isCompact_M c.2 hE h)
 
 /-- **The finitely renormalizable parameters**: `Bd.Ren` -/
 theorem ren (hT : Tun.DHT) (O : Bd.Out₀ (Tn.TT hT)) : Bd.Ren := fun c hc _ hfin => ren_words hT O.ren c hc (Bd.not_inf O hfin)

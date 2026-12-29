@@ -12,10 +12,10 @@ project:
     The proof adapts a series of preprints by Manvir Jaswal (December 2026) on primitive small copies of the Mandelbrot set,
     on satellite copies with unbounded denominators, and on nearly neutral cycles. It departs from them for the parameters
     that are infinitely renormalizable of eventually satellite and bounded type. There the preprints cite a theorem of Dudko
-    and Lyubich, which is not formalized here; a different rigidity argument, found by AI agents and checked by Lean, takes
-    its place. The older results that are needed (tuning, Yoccoz's theorem outside a countable set, external rays) are
-    proved as well. The preprints' further conclusions on the area of the boundary and on the density of hyperbolicity are
-    not formalized. The proofs and the formal statements were written by AI agents. No human expert has reviewed them.
+    and Lyubich; here a different rigidity argument, found by AI agents and checked by Lean, takes its place. The older results that are needed (tuning, Yoccoz's theorem outside a countable set, external rays) are
+    proved as well. Beyond the main theorem the library proves, among others, the preprints' further conclusions on the
+    area of the boundary and on the density of hyperbolicity, and the theorems of Dudko and Lyubich on a priori bounds,
+    the renormalization horseshoe and the self-similarity of the Mandelbrot set for bounded type. The proofs and the formal statements were written by AI agents. No human expert has reviewed them.
   authors:
     - "Kaarel Kurik"
   license: "Apache-2.0"
@@ -34,7 +34,7 @@ sources:
     note: >-
       Preprint, 2026. The theorem and the outline of the proof. For the parameters of bounded satellite type it cites
       Dudko and Lyubich; the formalization uses its own argument there. Zero area of the boundary, density of hyperbolicity
-      and hyperbolicity for almost every c are not formalized.
+      and hyperbolicity for almost every c are proved in the library too, not in the Challenge.
     author_endorsement: not-contacted
   - title: "The size of primitive copies of the Mandelbrot set and local connectivity"
     authors: ["Manvir Jaswal"]
@@ -106,9 +106,10 @@ related_formalizations:
 
 status:
   scope: >-
-    Local connectivity of the Mandelbrot set of z^2 + c, with no hypotheses, in two forms. Not formalized: the statements of
-    the preprints on the area of the boundary, on density of hyperbolicity and on Multibrot sets, and Theorem B of Dudko and
-    Lyubich.
+    Local connectivity of the Mandelbrot set of z^2 + c, with no hypotheses, in two forms. This is what the Challenge states. The
+    library has further theorems, listed in README.md, which are covered by the build and the axiom audit only: density of
+    hyperbolicity, zero area of the boundary, locally connected Julia sets, a priori bounds, the renormalization horseshoe,
+    universality and self-similarity for bounded type. Not formalized: the statements of the preprints on Multibrot sets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []

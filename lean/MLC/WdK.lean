@@ -11,7 +11,7 @@ public import MLC.WdI
 # Package G of `Bounds-blueprint.md`, last part: `Growth`
 
 `DL-frame.md`, 2.1: **`w_l ≤ 2π Δ^l` for all `c ∈ E_b`, with `Δ` depending on `b` only.**
-* `It b x l`: `x` has the itinerary `l`, with satellite letters of period `≤ b`; `cb_cpt`: these `x` form a compact set;
+* `It b x l`: `x` has the itinerary `l`, with satellite letters of period `≤ b`; `ca_cpt`, `cb_cpt`: these `x` form a compact set, also for any finite set of letters;
 * `Stp m c x q q₂`: the copy of `{G_x < 2^{-m}}` around `K_q(c)`, `c = τ x`, which misses the petals of the next level in the other petals of level one; `exists_stp`: one `m` for all `x` of the compact set;
 * `Ind`: the annulus around the bush of level `l` in a disk that misses the other bushes; `Ind.zero`, `Ind.succ`: its width grows at most by the factor `m` from a level to the next;
 * `growth : Growth`.
@@ -108,30 +108,34 @@ structure It (b : ℕ) (x : M) (l : ℕ → (𝕋).P) : Prop where
 /-- the letters -/
 def Lt (b : ℕ) : Set (𝕋).P := {i | (𝕋).satellite i ∧ (𝕋).period i ≤ b}
 
-lemma lt_fin (b : ℕ) : (Lt b).Finite := by
+lemma le_fin (b : ℕ) : {i | (𝕋).period i ≤ b}.Finite := by
   have S := Tn.sys Tn.dht
   have h : (⋃ p ∈ Icc 1 b, {c : ℂ | (f c)^[p] 0 = 0}).Finite := (finite_Icc 1 b).biUnion fun p hp => MilS.centers_finite hp.1
   refine Set.Finite.of_finite_image (f := fun i => (((𝕋).τ i ⟨0, zero_mem_M⟩ : M) : ℂ)) (h.subset ?_) fun i _ j _ e => ?_
   · rintro _ ⟨i, hi, rfl⟩
     have h2 := (𝕋).two_le_period i
-    refine mem_biUnion (show (𝕋).period i ∈ Icc 1 b from ⟨by omega, hi.2⟩) (Tn.hres_center (by omega) ((S.tu i).cls ⟨0, zero_mem_M⟩ (Or.inl fun e => ?_)))
+    refine mem_biUnion (show (𝕋).period i ∈ Icc 1 b from ⟨by omega, hi⟩) (Tn.hres_center (by omega) ((S.tu i).cls ⟨0, zero_mem_M⟩ (Or.inl fun e => ?_)))
     have h1 : (0 : ℂ) = 1 / 4 := congrArg Subtype.val e
     norm_num at h1
   · by_contra hij
     exact disjoint_left.1 ((𝕋).disj i j hij) ⟨_, rfl⟩ ⟨_, (Subtype.ext e).symm⟩
 
-/-- the parameters with words of length `n` -/
-def Cn (b : ℕ) : ℕ → Set M
-  | 0 => univ
-  | n + 1 => ⋃ i ∈ Lt b, (𝕋).τ i '' Cn b n
+lemma lt_fin (b : ℕ) : (Lt b).Finite := (le_fin b).subset fun _ hi => hi.2
 
-lemma cn_cpt (b n : ℕ) : IsCompact (Cn b n) := by
+/-- the parameters with words of length `n` in the letters `A` -/
+def Cn (A : Set (𝕋).P) : ℕ → Set M
+  | 0 => univ
+  | n + 1 => ⋃ i ∈ A, (𝕋).τ i '' Cn A n
+
+variable {A : Set (𝕋).P}
+
+lemma cn_cpt (hA : A.Finite) (n : ℕ) : IsCompact (Cn A n) := by
   have : CompactSpace M := isCompact_iff_compactSpace.1 isCompact_M
   induction n with
   | zero => exact isCompact_univ
-  | succ n ih => exact (lt_fin b).isCompact_biUnion fun i _ => ih.image ((𝕋).cont i)
+  | succ n ih => exact hA.isCompact_biUnion fun i _ => ih.image ((𝕋).cont i)
 
-lemma cn_iff {b n : ℕ} {x : M} : x ∈ Cn b n ↔ ∃ w : List (𝕋).P, w.length = n ∧ (∀ i ∈ w, i ∈ Lt b) ∧ x ∈ (𝕋).copy w := by
+lemma cn_iff {n : ℕ} {x : M} : x ∈ Cn A n ↔ ∃ w : List (𝕋).P, w.length = n ∧ (∀ i ∈ w, i ∈ A) ∧ x ∈ (𝕋).copy w := by
   induction n generalizing x with
   | zero => exact ⟨fun _ => ⟨[], rfl, by simp, x, rfl⟩, fun _ => mem_univ _⟩
   | succ n ih =>
@@ -145,30 +149,35 @@ lemma cn_iff {b n : ℕ} {x : M} : x ∈ Cn b n ↔ ∃ w : List (𝕋).P, w.len
       · simp at w1
       · exact ⟨i, w2 i (by simp), (𝕋).comp w z, ih.2 ⟨w, by simpa using w1, fun j hj => w2 j (by simp [hj]), z, rfl⟩, rfl⟩
 
-/-- the parameters with an itinerary -/
-def Cb (b : ℕ) : Set M := {x | ∃ l, It b x l}
-
-theorem cb_cpt (b : ℕ) : IsCompact (Cb b) := by
-  have h : Cb b = ⋂ n, Cn b n := by
+/-- **the parameters with an itinerary in finitely many letters form a compact set** -/
+theorem ca_cpt (hA : A.Finite) : IsCompact {x : M | ∃ l, (𝕋).Itin x l ∧ ∀ k, l k ∈ A} := by
+  have h : {x : M | ∃ l, (𝕋).Itin x l ∧ ∀ k, l k ∈ A} = ⋂ n, Cn A n := by
     ext x; rw [mem_iInter]; constructor
-    · rintro ⟨l, h⟩ n
-      exact cn_iff.2 ⟨(𝕋).pre l n, by simp, fun i hi => by obtain ⟨k, -, rfl⟩ := List.mem_map.1 hi; exact ⟨h.sat k, h.le k⟩, h.itin n⟩
+    · rintro ⟨l, h, h'⟩ n
+      exact cn_iff.2 ⟨(𝕋).pre l n, by simp, fun i hi => by obtain ⟨k, -, rfl⟩ := List.mem_map.1 hi; exact h' k, h n⟩
     · intro h
       choose w w1 w2 w3 using fun n => cn_iff.1 (h n)
       have hinf : (𝕋).InfRen x := infinite_of_injective_forall_mem (f := w) (fun a b e => by rw [← w1 a, e, w1]) w3
       obtain ⟨l, hl⟩ := hinf.exists_itin
-      have hk : ∀ k, l k ∈ Lt b := fun k => by
-        have e : w (k + 1) = (𝕋).pre l (k + 1) := by
-          have hlen : (w (k + 1)).length = ((𝕋).pre l (k + 1)).length := by rw [w1]; simp
-          rcases (𝕋).prefix_or_prefix (w3 (k + 1)) (hl (k + 1)) with h | h
-          · exact h.eq_of_length hlen
-          · exact (h.eq_of_length hlen.symm).symm
-        refine w2 (k + 1) _ ?_
-        rw [e]; exact List.mem_map.2 ⟨k, by simp, rfl⟩
-      exact ⟨l, hl, fun k => (hk k).1, fun k => (hk k).2⟩
+      refine ⟨l, hl, fun k => ?_⟩
+      have e : w (k + 1) = (𝕋).pre l (k + 1) := by
+        have hlen : (w (k + 1)).length = ((𝕋).pre l (k + 1)).length := by rw [w1]; simp
+        rcases (𝕋).prefix_or_prefix (w3 (k + 1)) (hl (k + 1)) with h | h
+        · exact h.eq_of_length hlen
+        · exact (h.eq_of_length hlen.symm).symm
+      refine w2 (k + 1) _ ?_
+      rw [e]; exact List.mem_map.2 ⟨k, by simp, rfl⟩
   rw [h]
   have : CompactSpace M := isCompact_iff_compactSpace.1 isCompact_M
-  exact (isClosed_iInter fun n => (cn_cpt b n).isClosed).isCompact
+  exact (isClosed_iInter fun n => (cn_cpt hA n).isClosed).isCompact
+
+/-- the parameters with an itinerary -/
+def Cb (b : ℕ) : Set M := {x | ∃ l, It b x l}
+
+theorem cb_cpt (b : ℕ) : IsCompact (Cb b) := by
+  have h : Cb b = {x : M | ∃ l, (𝕋).Itin x l ∧ ∀ k, l k ∈ Lt b} := by
+    ext x; exact ⟨fun ⟨l, h⟩ => ⟨l, h.itin, fun k => ⟨h.sat k, h.le k⟩⟩, fun ⟨l, h, h'⟩ => ⟨l, h, fun k => (h' k).1, fun k => (h' k).2⟩⟩
+  rw [h]; exact ca_cpt (lt_fin b)
 
 section
 variable {b : ℕ} {x : M} {l : ℕ → (𝕋).P}
@@ -193,13 +202,15 @@ def pro (i : (𝕋).P) (l : ℕ → (𝕋).P) : ℕ → (𝕋).P
 
 lemma pro_shift (i : (𝕋).P) (l : ℕ → (𝕋).P) : (fun k => pro i l (1 + k)) = l := by funext k; rw [Nat.add_comm]; rfl
 
+lemma itin_cons (h : (𝕋).Itin x l) (i : (𝕋).P) : (𝕋).Itin ((𝕋).τ i x) (pro i l) := fun n => by
+  rcases n with _ | n
+  · exact ⟨_, rfl⟩
+  · obtain ⟨y, hy⟩ := h n
+    rw [Nat.add_comm, pre_succ, pro_shift]
+    exact ⟨y, by rw [← hy]; rfl⟩
+
 lemma It.cons (h : It b x l) {i : (𝕋).P} (hi : i ∈ Lt b) : It b ((𝕋).τ i x) (pro i l) := by
-  refine ⟨fun n => ?_, fun k => ?_, fun k => ?_⟩
-  · rcases n with _ | n
-    · exact ⟨_, rfl⟩
-    · obtain ⟨y, hy⟩ := h.itin n
-      rw [Nat.add_comm, pre_succ, pro_shift]
-      exact ⟨y, by rw [← hy]; rfl⟩
+  refine ⟨itin_cons h.itin i, fun k => ?_, fun k => ?_⟩
   · rcases k with _ | k
     · exact hi.1
     · exact h.sat k
@@ -207,10 +218,13 @@ lemma It.cons (h : It b x l) {i : (𝕋).P} (hi : i ∈ Lt b) : It b ((𝕋).τ 
     · exact hi.2
     · exact h.le k
 
-lemma It.ne (h : It b x l) : x ≠ q4 := by
-  obtain ⟨d, h1, -⟩ := h.shift
+lemma itin_ne (h : (𝕋).Itin x l) : x ≠ q4 := by
+  obtain ⟨d, h1, -⟩ := Wr.shift 1 h
+  have h2 : (𝕋).τ (l 0) d = x := by rw [← h1]; simp [TuningData.pre, TuningData.comp]
   rintro rfl
-  exact (Tn.sys Tn.dht).ne_quarter (l 0) d (congrArg Subtype.val h1)
+  exact (Tn.sys Tn.dht).ne_quarter (l 0) d (congrArg Subtype.val h2)
+
+lemma It.ne (h : It b x l) : x ≠ q4 := itin_ne h.itin
 
 /-- the levels are determined by the periods -/
 lemma lvl_uniq (hl : (𝕋).Itin x l) {n : ℕ → ℕ} (h0 : n 0 = 1) (h1 : StrictMono n) (h2 : renPeriods x = range fun k => n (k + 1)) : n = (𝕋).lvlPeriod l := by
@@ -257,8 +271,8 @@ lemma word2 (i j : (𝕋).P) : ∃ s s' r σ, Po ((𝕋).period i * (𝕋).perio
   rw [e] at P T
   exact ⟨s, s', _, _, P, T, fun y => rfl⟩
 
-lemma near_green {g : M → ℂ} (hg : Continuous g) {Z : Set ℂ} (hZ : IsCompact Z) {y₀ : M} (h : ∀ z ∈ Z, Gr (g y₀) z < 1) : ∀ᶠ y in 𝓝 y₀, ∀ z ∈ Z, Gr (g y) z < 1 :=
-  HC.tube hZ (P := fun (y : M) z => Gr (g y) z < 1) fun z hz => by
+lemma near_green {g : M → ℂ} (hg : Continuous g) {Z : Set ℂ} (hZ : IsCompact Z) {y₀ : M} {ε : ℝ} (h : ∀ z ∈ Z, Gr (g y₀) z < ε) : ∀ᶠ y in 𝓝 y₀, ∀ z ∈ Z, Gr (g y) z < ε :=
+  HC.tube hZ (P := fun (y : M) z => Gr (g y) z < ε) fun z hz => by
     have h1 : Continuous fun q : M × ℂ => Gr (g q.1) q.2 :=
       Continuous.comp (g := fun x : ℂ × ℂ => Gr x.1 x.2) (f := fun q : M × ℂ => (g q.1, q.2)) LitRen.Gr_joint ((hg.comp continuous_fst).prodMk continuous_snd)
     have h2 := (h1.tendsto (y₀, z)).eventually (gt_mem_nhds (h z hz))
@@ -307,7 +321,7 @@ theorem stp_near {b : ℕ} {i j : (𝕋).P} (hi : i ∈ Lt b) (hj : j ∈ Lt b) 
   have ev0 := ((𝕋).cont j).continuousAt.eventually hev
   have hcont : Continuous fun y : M => (((𝕋).τ i ((𝕋).τ j y) : M) : ℂ) := continuous_subtype_val.comp (((𝕋).cont i).comp ((𝕋).cont j))
   -- the Green function on `Z`
-  have ev1 := near_green hcont hZ (y₀ := y₀) fun z hz => (hZN hz).1
+  have ev1 := near_green hcont hZ (y₀ := y₀) (ε := 1) fun z hz => (hZN hz).1
   -- the petals of level two
   obtain ⟨s, s', r₂, σ, P₂, T₂, hσ⟩ := word2 i j
   have hco : ∀ y : M, (((𝕋).τ i ((𝕋).τ j y) : M) : ℂ) ∈ Co (q * q₂) s s' r₂ := fun y => by rw [← T₂.img, ← hσ]; exact mem_image_of_mem _ (mem_range_self y)

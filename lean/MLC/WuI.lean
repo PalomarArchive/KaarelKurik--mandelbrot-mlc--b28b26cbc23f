@@ -3,6 +3,7 @@ module
 public import MLC.WzJ
 public import MLC.WvV
 public import MLC.WzB
+public import MLC.MxB
 
 public section
 
@@ -45,7 +46,7 @@ theorem Pl.mark_ne (L : La c E q h' Λ) (P : Pl q h' G h μ β k) (hG : ∀ z �
     exact ((Pw.per_int A.period j _ (L.mem θ' s hs)).trans (L.eq θ' s hs)).symm
 
 /-- **the hypothesis `st` of `index` in `Case2`** -/
-theorem st_one {l i p : ℕ} [NeZero p] {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ} {hs : ZMod p → ℝ} {Ps : ZMod p → ℂ → ℂ} {a : Arc Ps hs} (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l)
+theorem st_one {l i p : ℕ} [NeZero p] {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ} {hs : ZMod p → ℝ} {Ps : ZMod p → ℂ → ℂ} {a : Arc Ps hs} (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) (hi : i < n l)
     {θ₁ θ₂ a₀ : ℝ} {z z' : ℂ} (R : Rg2 c ((f c)^[i] '' Ob c l n t t' K x (l + 1) 0) z z' θ₁ θ₂) (G1 : Gap c n t t' x l i a r Q 2 a₀) (L : La c (Il c (n l) (n (l + 1)) (K l) i 1) q h' Λ) (P : Pl q h' (fun w => r (Q w)) (hs a.e) μ β k) :
     ∀ m : ℝ, ∀ j : ℤ, (Tendsto (Λ θ₁) (𝓝[>] 0) (𝓝 (m : ℂ)) ∨ Tendsto (Λ θ₂) (𝓝[>] 0) (𝓝 (m : ℂ))) → β a₀ ≠ m + j := by
   obtain ⟨h1, -, h3⟩ := x2_land S hl C hi

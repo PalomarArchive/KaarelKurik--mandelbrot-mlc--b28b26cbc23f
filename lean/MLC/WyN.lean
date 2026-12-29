@@ -4,6 +4,7 @@ public import MLC.WyM
 public import MLC.WdI
 public import MLC.WvO
 public import MLC.WyH
+public import MLC.MxB
 
 @[expose] public section
 
@@ -68,10 +69,10 @@ section
 variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {l a k M i₀ : ℕ} {T : Set ℂ} {U Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
 
 /-- **the height of the strip is at least `1 / w`** -/
-theorem low_width (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) (hL : Low c n l a U Y pr fs is) {A : Set ℂ} (hA : IsCompact A) (hAc : IsConnected A) (hAf : IsPreconnected Aᶜ) (hAn : A.Nontrivial) (hAY : A ⊆ Y 0) {h : ℝ} {Q : ℂ → ℂ} (hQ : AC A (U 0 \ A) Q h)
+theorem low_width (H : Lvm b c (l + 1) n t t' ρ y) (h1 : 1 ≤ l) (hL : Low c n l a U Y pr fs is) {A : Set ℂ} (hA : IsCompact A) (hAc : IsConnected A) (hAf : IsPreconnected Aᶜ) (hAn : A.Nontrivial) (hAY : A ⊆ Y 0) {h : ℝ} {Q : ℂ → ℂ} (hQ : AC A (U 0 \ A) Q h)
     (hi : ∀ z ∈ S h, ∀ w ∈ S h, Q z = Q w → ∃ i : ℤ, w = z + i) {w : ℝ} (hw : Wat c n (l - 1) w) : 1 / h ≤ w := by
   obtain ⟨b₀, c₀, p, hp, C, hb, X⟩ := hL
-  have Cl := H.ch l h1
+  have Cl := H.ch l h1 (by omega)
   have hl : l - 1 + 1 = l := by omega
   obtain ⟨h₀, P₀, A₀, rfl⟩ := hw
   rw [hl] at A₀
@@ -106,9 +107,9 @@ theorem low_width (H : Lvs b c n t t' ρ y) (h1 : 1 ≤ l) (hL : Low c n l a U Y
   exact (one_div_le_one_div_of_le A₂.pos (h3.trans h4)).trans h2
 
 /-- the petals of the tree -/
-lemma pet_sub (H : Lvs b c n t t' ρ y) (St : Nst c (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) {i : ℕ} (hi : i % M = i₀ % M) : (f c)^[i] '' K k ⊆ T := by
+lemma pet_sub (H : Lvm b c (l + 1) n t t' ρ y) (St : Nsw c (l + 1) (l + 3) n t t' y y' K) (h1 : 1 ≤ l) (hT : IsT c n t t' y y' l a k M i₀ T) {i : ℕ} (hi : i % M = i₀ % M) : (f c)^[i] '' K k ⊆ T := by
   obtain ⟨hk, hi', rfl⟩ := hT
-  have C := H.ch l h1
+  have C := H.ch l h1 (by omega)
   have k1 : l < k := by omega
   have L := St.lv k (by omega) (by omega)
   have Ll := St.lv l h1 (by omega)
@@ -238,7 +239,7 @@ end
 
 /-- **The Wave Lemma from the three statements.** -/
 theorem waveLem_of (hE : EtEx) (hO : Ord) (hPl : Place) : WaveLem := by
-  intro b c n t t' ρ y y' K H l a h1 St U Y pr fs is hL k M i₀ T hT h Q hQ i hi hii d u v hu hv huv hvu w hw
+  intro b c n t t' ρ y y' K l a H h1 St U Y pr fs is hL k M i₀ T hT h Q hQ i hi hii d u v hu hv huv hvu w hw
   have hc := H.mem
   obtain ⟨C, e, E, P, χ, h', β, B⟩ := low_data H h1 St hL hT hQ
   set N := 2 * (n k / n (l - 1)) with hN

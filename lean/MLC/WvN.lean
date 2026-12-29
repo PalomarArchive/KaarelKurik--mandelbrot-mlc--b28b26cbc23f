@@ -1,6 +1,7 @@
 module
 
 public import MLC.WvE
+public import MLC.MxB
 
 @[expose] public section
 
@@ -255,7 +256,7 @@ section levels
 variable (c : ℂ) (N : ℕ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (K : ℕ → Set ℂ) (x : ℕ → ℂ)
 
 /-- D2: the obstacle `f^i(Ob k j)` at the time `m = s P`; `ε` = the two sides of the chain, `d` = any side of the petal `l` in the image. The class condition: fat `M = n (N-1)`: always; thin `M = n (N+1)`, `i₀ = i + (q-1)P`: if `q ∣ s`, `q ∣ j`. -/
-def ObstSide : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ k, k = N + 1 ∨ k = N + 2 → ∀ (M i₀ : ℕ) (E : Set ℂ), 0 < M → M ∣ n k → E ⊆ fill c →
+def ObstSide : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ k, k = N + 1 ∨ k = N + 2 → ∀ (M i₀ : ℕ) (E : Set ℂ), 0 < M → M ∣ n k → E ⊆ fill c →
   ∀ i < n N, ∀ j s, j < s → (i + (s - j - 1) * n N) % M = i₀ % M → ∀ l, l = (i + (s - j - 1) * n N) % n k → ∀ T, T = Tre c (n k) (t k) (t' k) (y k) (y' k) M i₀ E → ∀ d (ε : Bool), ∃ X : ℝ × ℝ,
     (if ε then hh (t' N) (n N * (j + 1)) (t k) ≤ X.1 ∧ X.2 ≤ hh (t' N) (n N * (j + 1)) (t' k) else hh (t N) (n N * (j + 1)) (t k) ≤ X.1 ∧ X.2 ≤ hh (t N) (n N * (j + 1)) (t' k)) ∧
     Onto (s * n N) (2 ^ i * X.1, 2 ^ i * X.2) (sd (n k) (t k) (t' k) l d) ∧ Side c ((f c)^[i] '' Ob c N n t t' K x k j) ((f c)^[s * n N] ⁻¹' T) (2 ^ i * X.1) (2 ^ i * X.2)
@@ -263,7 +264,7 @@ def ObstSide : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t
 variable {c N n t t' y y' K x}
 
 /-- the levels `N+1`, `N+2` in the level `N+1` -/
-lemma lv_in (S : Nst c (N + 2) n t t' y y' K) {k : ℕ} (hk : k = N + 1 ∨ k = N + 2) : Lv c (n k) (t k) (t' k) (y k) (y' k) (K k) ∧ K k ⊆ K (N + 1) ∧ t k ∈ Icc (t (N + 1)) (t' (N + 1)) ∧ t' k ∈ Icc (t (N + 1)) (t' (N + 1)) := by
+lemma lv_in (S : Nsw c (N + 1) (N + 2) n t t' y y' K) {k : ℕ} (hk : k = N + 1 ∨ k = N + 2) : Lv c (n k) (t k) (t' k) (y k) (y' k) (K k) ∧ K k ⊆ K (N + 1) ∧ t k ∈ Icc (t (N + 1)) (t' (N + 1)) ∧ t' k ∈ Icc (t (N + 1)) (t' (N + 1)) := by
   have L := S.lv (N + 1) (by omega) (by omega)
   rcases hk with rfl | rfl
   · exact ⟨L, Subset.rfl, ⟨le_rfl, L.A.C.lt.le⟩, ⟨L.A.C.lt.le, le_rfl⟩⟩

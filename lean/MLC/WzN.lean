@@ -44,7 +44,7 @@ variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : �
 
 /-- the strip of the flower -/
 theorem la_fl (H : Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i) : ∃ q h Λ, La c (Bsh c (n l) (n (l + 1)) (i + 1)) q h Λ := by
-  have hC := H.lvs.ch (l + 1) (by omega)
+  have hC := H.lvs.ch (l + 1) (by omega) (by omega)
   obtain ⟨h1, h2, h3, h4⟩ := bsh_cont hC (i + 1)
   rw [Nat.add_sub_cancel] at h1 h2 h3 h4
   exact la_of H.lvs.mem h1 h2 h3 h4 fun z hz => by rw [Tn.fill_eq]; exact Pt.lit_gr hC (Pt.bsh_lit hC _ hz)

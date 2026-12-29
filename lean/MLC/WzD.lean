@@ -56,9 +56,9 @@ variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y y' : �
 /-! ## 2. The setting -/
 
 /-- **the setting exists** -/
-theorem stg_ex (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (A : ∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)) (h1 : 0 < δ) (h2 : δ < 1 / 8) (h3 : 6 / δ ≤ W)
+theorem stg_ex (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (A : ∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)) (h1 : 0 < δ) (h2 : δ < 1 / 8) (h3 : 6 / δ ≤ W)
     (Hw : Wave U C L fs is a W δ (s0 (n (l + 1) / n l)) Φ X) : ∃ y' K x i, Stg b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i := by
-  obtain ⟨y', K, S⟩ := exists_nst (H.ch (l + 3) (by omega))
+  obtain ⟨y', K, S⟩ := H.nsw (l + 3) (by omega) (by omega)
   obtain ⟨x, hx⟩ := marks c l n t t' y y' K (nst_cut S (by omega) (by omega : l + 2 ≤ l + 3)) Z.one_le
   have hn := H.pos l
   refine ⟨y', K, x, (n (J - 1) * a.e.val + (n l - 1)) % n l, H, S, hx, Z, A, h1, h2, h3, Hw, Nat.mod_lt _ hn, ?_⟩
@@ -71,7 +71,7 @@ include H
 lemma bsh_base : Bsh c (n (l - 1)) (n l) (i + 1) ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0 := by
   have Z := H.stage
   have h1 := Z.one_le
-  have Cl := H.lvs.ch l h1
+  have Cl := H.lvs.ch l h1 (by omega)
   obtain ⟨z, hz, -⟩ := H.wave.meet
   rw [Z.li] at hz
   obtain ⟨g, Pg, Eg, F⟩ := Z.proj.cover 0
@@ -240,16 +240,15 @@ theorem case1_arcs (hE : EndPos b c n t t' ρ y y' K x J l p U C L Y pr fs is h 
   have S2 := nst_cut H.nst (by omega) (by omega : l + 2 ≤ l + 3)
   obtain ⟨-, o2, -, o4, o5, -⟩ := obst S2 hl H.chn i H.i_lt (l + 2) (Or.inr rfl) q _ rfl
   set O := (f c)^[i] '' Ob c l n t t' K x (l + 2) q with hOdef
-  have Cl2 := H.lvs.ch (l + 2) (by omega)
   have hOL : O ⊆ (f c)^[s * n l] ⁻¹' Lit c (n (l + 2)) := fun z hz => by
-    have a1 : (f c)^[(q + 1) * n l] z ∈ Lit c (n (l + 2)) := _root_.MLC.Pt.bsh_lit Cl2 (i + 1) (petal_bsh H.lvs H.nst (l := l + 2) (by omega) (by omega) rfl (o5 ▸ mem_image_of_mem _ hz))
-    have a2 := _root_.MLC.Pt.lit_inv Cl2 ((s - (q + 1)) * n l) a1
+    have a1 : (f c)^[(q + 1) * n l] z ∈ Lit c (n (l + 2)) := petal_lit H.lvs H.nst (by omega) i (o5 ▸ mem_image_of_mem _ hz)
+    have a2 := H.lvs.lit_inv ((s - (q + 1)) * n l) a1
     rwa [← iterate_add_apply, ← add_mul, Nat.sub_add_cancel (by omega)] at a2
   have hpY : (f c)^[i] '' K l ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0 := (petal_bsh H.lvs H.nst hl (by omega) rfl).trans hbb
   have hkn : (f c)^[i + 1] '' Tun.Kn c (n l) = (f c)^[i] '' K l := (pet_of H.lvs H.nst hl (by omega)).succ i
   obtain ⟨z₀, hz₀⟩ := o2.nonempty
   have hz₀Y := yk_le (base_inv H.lvs J _) (s * p) (hpY (o4 hz₀))
-  obtain ⟨h₆, Q₆, A₆, -⟩ := stage_cover H.lvs H.stage (m := l + 1) (k := s * p) (M := s * n l) (by rw [← H.stage.per]; ring) (by have := H.stage.le; omega) (hOL hz₀) hz₀Y
+  obtain ⟨h₆, Q₆, A₆, -⟩ := stage_cover H.lvs H.stage le_rfl (m := l + 1) (k := s * p) (M := s * n l) (by rw [← H.stage.per]; ring) (by have := H.stage.le; omega) (hOL hz₀) hz₀Y
   have hcomp : ∀ z ∈ O, connectedComponentIn ((f c)^[s * n l] ⁻¹' Lit c (n (l + 2))) z = connectedComponentIn ((f c)^[s * n l] ⁻¹' Lit c (n (l + 2))) z₀ := fun z hz =>
     (connectedComponentIn_eq (o2.isPreconnected.subset_connectedComponentIn hz₀ hOL hz)).symm
   have w6 : 1 / h₆ ≤ 2 ^ (4 * b + 4) * (w' + v) :=
@@ -355,8 +354,8 @@ end
 /-! ## 6. The assembly -/
 
 /-- **F2 = W6**: each good leaf contains, before `γ''`, a curve of a family of width `≤ C₀ (max (w + v) w' + 1)`. -/
-def WaveArcs : Prop := ∀ b : ℕ, ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ), Lvs b c n t t' ρ y →
-  ∀ (J l p : ℕ) [NeZero p] (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), Stage c n J l p U C L Y pr fs is →
+def WaveArcs : Prop := ∀ b : ℕ, ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ → ℂ) (J l p : ℕ) [NeZero p], Lvm b c (l + 1) n t t' ρ y →
+  ∀ (U : ℕ → Set ℂ) (C L : ℕ → ZMod p → Set ℂ) (Y : ℕ → Set ℂ) (pr fs is : ℕ → ℂ → ℂ), Stage c n J l p U C L Y pr fs is →
   ∀ (h : ZMod p → ℝ) (P : ZMod p → ℂ → ℂ), (∀ i, Height.AnnularCover (U 0) (⋃ j, C 0 j) (C 0 i) (h i) (P i)) →
   ∀ (a : Arc P h) (W δ : ℝ) (Φ : ℂ → ℂ) (X : Set ℝ), 0 < δ → δ < 1 / 8 → 6 / δ ≤ W → Wave U C L fs is a W δ (s0 (n (l + 1) / n l)) Φ X →
   ∀ w w' v, Wat c n (l - 1) w → Wat c n (l + 1) w' → Out c n J U Y pr v →
@@ -373,7 +372,7 @@ theorem waveArcs_of (hO : ∀ b c n t t' ρ y J l p [NeZero p] U C L Y pr fs is,
     (h1 : ∀ b c n t t' ρ y y' K x J l p [NeZero p] U C L Y pr fs is h P a W δ Φ X i, Case1 b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i)
     (h2 : ∀ b c n t t' ρ y y' K x J l p [NeZero p] U C L Y pr fs is h P a W δ Φ X i, Case2 b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i) : WaveArcs := fun b => by
   refine ⟨Cb b, cb_pos b, ?_⟩
-  intro c n t t' ρ y Hl J l p _ U C L Y pr fs is Z h P A a W δ Φ X d0 d1 hW Hw w w' v hw hw' hv
+  intro c n t t' ρ y J l p _ Hl U C L Y pr fs is Z h P A a W δ Φ X d0 d1 hW Hw w w' v hw hw' hv
   obtain ⟨y', K, x, i, H⟩ := stg_ex Hl Z A d0 d1 hW Hw
   obtain ⟨β, -, hβ, hβ1⟩ := baseLe H
   obtain ⟨a₀, g0, g1⟩ := hG b c n t t' ρ y y' K x J l p U C L Y pr fs is h P a W δ Φ X i H
@@ -398,8 +397,8 @@ theorem waveArcs_of (hO : ∀ b c n t t' ρ y J l p [NeZero p] U C L Y pr fs is,
 theorem waveBd_of (hA : WaveArcs) : WaveBd := fun b => by
   obtain ⟨C₀, hC, H⟩ := hA b
   refine ⟨1 / (200 * C₀), by positivity, ?_⟩
-  intro c n t t' ρ y Hl J l p _ U C L Y pr fs is Z h P A a W δ Φ X h1 h2 h3 Hw w w' v hw hw' hv
-  obtain ⟨s, hs, H1⟩ := H c n t t' ρ y Hl J l p U C L Y pr fs is Z h P A a W δ Φ X h1 h2 h3 Hw w w' v hw hw' hv
+  intro c n t t' ρ y J l p _ Hl U C L Y pr fs is Z h P A a W δ Φ X h1 h2 h3 Hw w w' v hw hw' hv
+  obtain ⟨s, hs, H1⟩ := H c n t t' ρ y J l p Hl U C L Y pr fs is Z h P A a W δ Φ X h1 h2 h3 Hw w w' v hw hw' hv
   obtain ⟨Pt, HP, HG⟩ := Hw.good s hs
   obtain ⟨Γ, hΓ, H2⟩ := H1 Pt HP
   obtain ⟨k1, k2, k3, k4⟩ := Wz.lem1 c n J l p U C L Y pr fs is h P a W δ Φ X Z A h1 h2 h3 Hw s hs Pt HP HG

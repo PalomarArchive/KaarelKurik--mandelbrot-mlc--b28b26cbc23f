@@ -108,13 +108,13 @@ section
 variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
 
 /-- a component of `f^{-M}(Lit)` in `Y` and the rest are closed -/
-theorem comp_cl (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) (m k M : ℕ) (z : ℂ) :
+theorem comp_cl (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) {m : ℕ} (hm : m ≤ l + 1) (k M : ℕ) (z : ℂ) :
     IsClosed (Y k ∩ pr k ⁻¹' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n (m + 1))) z) ∧
       IsClosed ((Y k ∩ pr k ⁻¹' ((f c)^[M] ⁻¹' Lit c (n (m + 1)))) \ (Y k ∩ pr k ⁻¹' connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n (m + 1))) z)) := by
-  have Ch := H.ch (m + 1) (by omega)
-  have : NeZero (n (m + 1 - 1)) := ⟨(H.pos _).ne'⟩
-  obtain ⟨D, G⟩ := cage_chain Ch
-  have hL := lit_iUnion Ch
+  obtain ⟨P', -, -, B₀⟩ := H.blk hm
+  have : NeZero P' := ⟨B₀.pos.ne'⟩
+  obtain ⟨D, G⟩ := B₀.cage
+  have hL := Mx.lit_union c P' (n (m + 1))
   obtain ⟨_, P, E, F⟩ := Z.proj.cover k
   set A := (f c)^[M] ⁻¹' Lit c (n (m + 1)) with hA
   have Ac : IsClosed A := (pre_cpt H m M).isClosed

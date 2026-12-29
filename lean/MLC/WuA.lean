@@ -1,6 +1,7 @@
 module
 
 public import MLC.WvE
+public import MLC.MxB
 
 @[expose] public section
 
@@ -149,12 +150,12 @@ section levels
 variable (c : ℂ) (N : ℕ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (y y' : ℕ → ℂ) (K : ℕ → Set ℂ) (x : ℕ → ℂ)
 
 /-- D3: the obstacle with one ray on each side separates what is before the place `j` from what is not before the place `j+1` -/
-def Separ : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ k, k = N + 1 ∨ k = N + 2 → ∀ i < n N, ∀ j, ∀ S, S = (f c)^[i] '' Ob c N n t t' K x k j →
+def Separ : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ k, k = N + 1 ∨ k = N + 2 → ∀ i < n N, ∀ j, ∀ S, S = (f c)^[i] '' Ob c N n t t' K x k j →
   ∀ a ∈ Icc (hh (t N) (n N * (j + 1)) (t k)) (hh (t N) (n N * (j + 1)) (t' k)), ∀ b ∈ Icc (hh (t' N) (n N * (j + 1)) (t k)) (hh (t' N) (n N * (j + 1)) (t' k)), ∀ z ∈ S, ∀ z' ∈ S, Ld (Rb c) (2 ^ i * a) z → Ld (Rb c) (2 ^ i * b) z' →
   ∀ C, IsPreconnected C → Disjoint C (S ∪ (ry (Rb c) z (2 ^ i * a) ∪ ry (Rb c) z' (2 ^ i * b))) → (C ∩ closure (Gs c N n t t' x i j)).Nonempty → C ⊆ Gs c N n t t' x i (j + 1)
 
 /-- D4 (step 3): the island of level `N+2` through a thin obstacle stays in the petal `P_j`; with the last clause of `Obst` two such islands are different -/
-def Island : Prop := Nst c (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ i < n N, ∀ j m, (j + 1) * n N ≤ m → ∀ z ∈ (f c)^[i] '' Ob c N n t t' K x (N + 2) j,
+def Island : Prop := Nsw c (N + 1) (N + 2) n t t' y y' K → 1 ≤ N → Chn c N n t t' y K x → ∀ i < n N, ∀ j m, (j + 1) * n N ≤ m → ∀ z ∈ (f c)^[i] '' Ob c N n t t' K x (N + 2) j,
   connectedComponentIn ((f c)^[m] ⁻¹' PBw.Lit c (n (N + 2))) z ⊆ (f c)^[i] '' Ob c N n t t' K x (N + 1) j
 
 variable {c N n t t' y y' K x}

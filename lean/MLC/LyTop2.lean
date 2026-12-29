@@ -18,7 +18,7 @@ namespace MLC
 
 /-- there is one number `b` such that `DLSat b`, or `DLFib b`, is enough -/
 theorem mlc_one_bound : ∃ b, (Wr.DLSat b → LocallyConnectedSpace M) ∧ (Wr.DLFib b → LocallyConnectedSpace M) := by
-  have hG := Lg.graphs Ly.mating Ly.uniqLine
+  have hG := Lg.graphs Ly.matingF Ly.uniqLine
   have O := Bd.out₁_of Tn.dht (Ly.lyu417B_graphs hG) fun F => Ly.transverseB hG F.renorm F.fin F.period
   obtain ⟨b, _, h1, h2⟩ := Bd.reduction₀ (Tn.sys Tn.dht) Tn.dht O (Bd.yoc_countable O.ren Yoc.core (Tr.ren Tn.dht O))
   exact ⟨b, h1, h2⟩

@@ -10,7 +10,7 @@ public import MLC.LyItf
 Paper proof: `notes-review/Lyubich99-plan.md`, section 3, P6.
 * `Fin1`: the conclusions of `Mating` for one index; `mate_nm`: they hold for all large indices, for homeomorphisms that are normalized and convergent;
 * `nmz`: the normalization by a factor; `mate_sub`: every sequence of parameters has a subsequence with the conclusions;
-* `mating`. -/
+* `mating_fam`: the family over all parameters; `mating`. -/
 
 open Set Filter Topology Metric Complex MeasureTheory
 open scoped ComplexConjugate
@@ -223,9 +223,9 @@ lemma subs {y : M} {P : M → Prop} (h : ∀ q : ℕ → M, Tendsto q atTop (�
   obtain ⟨n, hn⟩ := h2.exists
   exact h1 (φ n) hn
 
-/-- **`Mating` is a theorem** -/
-theorem mating : Mating := by
-  intro y g V' V q hy hQL hn hC hq
+/-- **mating with all parameters near `y`**: one family over `M`, with neighborhoods that do not depend on the parameter -/
+theorem mating_fam {y : M} (hy : (y : ℂ) ∈ frontier M) (hQL : QL g V' V) (hn : Nrm g) (hC : Cls y g V') : ∃ (U₀ U₁ : Set ℂ) (G I : M → ℂ → ℂ), IsOpen U₀ ∧ IsOpen U₁ ∧ Kf g V' ⊆ U₁ ∧ U₁ ⊆ U₀ ∧ U₀ ⊆ V' ∧
+    TendstoUniformlyOn G g (𝓝 y) U₀ ∧ TendstoLocallyUniformlyOn I id (𝓝 y) (Kf g V')ᶜ ∧ ∀ᶠ x : M in 𝓝 y, Fin1 g V' U₀ U₁ x (G x) (I x) := by
   have hyM : (y : ℂ) ∈ M := y.2
   obtain ⟨H, O, hG⟩ := glob hQL hC
   obtain ⟨K₀, hK₀⟩ := hG.qc
@@ -266,17 +266,27 @@ theorem mating : Mating := by
       (fun z hz => (hAN' hz).1.1.le) (fun n => (q (φ n)).2) hp (fun n => hEd _) b1 b2 (fun z hz => by rw [mulH_apply, a1 z hz, inv_mul_cancel_left₀ ha]) b3⟩
   -- all sequences
   have hKo : IsOpen (Kf g V')ᶜ := hQL.isCompact_Kf.isClosed.isOpen_compl
-  refine ⟨U, A, fun n => Gm (q n) (E (q n)), fun n => Im y (q n) H (E (q n)), S.src.choose_spec.isOpen, hA.isOpen, hKA, fun z hz => hQU (h1Q z (hAN' hz).1.1.le), fun z hz => (hU (subset_closure hz)).2, ?_, ?_, ?_⟩
-  · refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => subs (P := fun x => ∀ z ∈ U, dist (g z) (Gm x (E x) z) < ε) (fun q hq => ?_) hq
+  refine ⟨U, A, fun x => Gm x (E x), fun x => Im y x H (E x), S.src.choose_spec.isOpen, hA.isOpen, hKA, fun z hz => hQU (h1Q z (hAN' hz).1.1.le), fun z hz => (hU (subset_closure hz)).2, ?_, ?_, ?_⟩
+  · refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => eventually_iff_seq_eventually.2 fun q hq => subs (P := fun x => ∀ z ∈ U, dist (g z) (Gm x (E x) z) < ε) (fun q hq => ?_) hq
     obtain ⟨φ, b1, -, -⟩ := main q hq
     exact ⟨φ, Metric.tendstoUniformlyOn_iff.1 b1 ε hε⟩
   · rw [tendstoLocallyUniformlyOn_iff_forall_isCompact hKo]
     intro C hC hCc
-    refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => subs (P := fun x => ∀ z ∈ C, dist (id z) (Im y x H (E x) z) < ε) (fun q hq => ?_) hq
+    refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => eventually_iff_seq_eventually.2 fun q hq => subs (P := fun x => ∀ z ∈ C, dist (id z) (Im y x H (E x) z) < ε) (fun q hq => ?_) hq
     obtain ⟨φ, -, b1, -⟩ := main q hq
     exact ⟨φ, Metric.tendstoUniformlyOn_iff.1 ((tendstoLocallyUniformlyOn_iff_forall_isCompact hKo).1 b1 C hC hCc) ε hε⟩
-  · refine subs (P := fun x => Fin1 g V' U A x (Gm x (E x)) (Im y x H (E x))) (fun q hq => ?_) hq
+  · refine eventually_iff_seq_eventually.2 fun q hq => subs (P := fun x => Fin1 g V' U A x (Gm x (E x)) (Im y x H (E x))) (fun q hq => ?_) hq
     obtain ⟨φ, -, -, b1⟩ := main q hq
     exact ⟨φ, b1⟩
+
+theorem matingF : MatingF := fun _ _ _ _ hy hQL hn hC => by
+  obtain ⟨U₀, U₁, G, I, h1, h2, h3, h4, h5, h6, h7, h8⟩ := mating_fam hy hQL hn hC
+  exact ⟨U₀, U₁, G, h1, h2, h3, h4, h5, h6, h8.mono fun x hx => ⟨hx.1, hx.2.1, by obtain ⟨E, P, k1, k2, -, k3, -⟩ := hx.2.2.1; exact ⟨E, P, k1, k2, k3⟩⟩⟩
+
+/-- **`Mating` is a theorem** -/
+theorem mating : Mating := by
+  intro y g V' V q hy hQL hn hC hq
+  obtain ⟨U₀, U₁, G, I, h1, h2, h3, h4, h5, h6, h7, h8⟩ := mating_fam hy hQL hn hC
+  exact ⟨U₀, U₁, fun j => G (q j), fun j => I (q j), h1, h2, h3, h4, h5, fun u hu => hq.eventually (h6 u hu), fun u hu z hz => (h7 u hu z hz).imp fun _ h => ⟨h.1, hq.eventually h.2⟩, hq.eventually h8⟩
 
 end MLC.Ly

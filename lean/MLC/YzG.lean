@@ -69,20 +69,27 @@ lemma piece_ray (hx : x ∈ fill c) (hxG : x ∉ G Θ n c) : ∃ φ t : ℝ, (0 
   · have := Int.lt_floor_add_one θ; push_cast; linarith
   · rw [X.add _ _ (Gr_pos hwK), ← hθ]; exact hw
 
-/-- **there are finitely many pieces of each depth** -/
-theorem fin_pieces (n : ℕ) : {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x}.Finite := by
+/-- **there are finitely many pieces of each depth**; the base points are below the level of the graph -/
+theorem fin_pieces' (n : ℕ) : {Q : Set ℂ | ∃ x, Gr c x < (1 / 2) ^ n ∧ x ∉ G Θ n c ∧ Q = P Θ n c x}.Finite := by
   set A := {φ : ℝ | (0 ≤ φ ∧ φ < 1) ∧ Ang Θ n φ} with hA
   have hAf : A.Finite := ang_finite Z.mem n
-  have hex : ∀ Q ∈ {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x}, ∃ φ t : ℝ, (0 ≤ φ ∧ φ < 1) ∧ 0 < t ∧ t < (1 / 2) ^ n ∧ Rb c φ t ∉ H Θ c univ n ∧ Q = Cm Θ c univ n (Rb c φ t) := by
+  have hex : ∀ Q ∈ {Q : Set ℂ | ∃ x, Gr c x < (1 / 2) ^ n ∧ x ∉ G Θ n c ∧ Q = P Θ n c x}, ∃ φ t : ℝ, (0 ≤ φ ∧ φ < 1) ∧ 0 < t ∧ t < (1 / 2) ^ n ∧ Rb c φ t ∉ H Θ c univ n ∧ Q = Cm Θ c univ n (Rb c φ t) := by
     rintro _ ⟨x, hx, hxG, rfl⟩
-    obtain ⟨φ, t, h1, h2, h3, h4⟩ := Z.piece_ray hx hxG
-    rw [Z.P_eq hx] at h4 ⊢
+    obtain ⟨φ, t, h1, h2, h3, h4⟩ : ∃ φ t : ℝ, (0 ≤ φ ∧ φ < 1) ∧ 0 < t ∧ t < (1 / 2) ^ n ∧ Rb c φ t ∈ P Θ n c x := by
+      by_cases hxK : x ∈ fill c
+      · exact Z.piece_ray hxK hxG
+      · obtain ⟨θ, hθ⟩ := Z.surj hxK
+        refine ⟨θ + ((-⌊θ⌋ : ℤ) : ℝ), Gr c x, ⟨?_, ?_⟩, Gr_pos hxK, hx, ?_⟩
+        · have := Int.floor_le θ; push_cast; linarith
+        · have := Int.lt_floor_add_one θ; push_cast; linarith
+        · rw [Z.dyn.add _ _ (Gr_pos hxK), ← hθ]; exact P_mem hxG
+    rw [Z.P_eq' hx] at h4 ⊢
     exact ⟨φ, t, h1, h2, h3, connectedComponentIn_subset _ _ h4, connectedComponentIn_eq h4⟩
   choose! φ t h1 h2 h3 h4 h5 using hex
   refine Finite.of_finite_image (f := fun Q => A ∩ Iio (φ Q)) (hAf.finite_subsets.subset ?_) fun Q hQ Q' hQ' e => ?_
   · rintro _ ⟨Q, -, rfl⟩; exact inter_subset_left
-  · have key : ∀ Q Q', Q ∈ {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x} → Q' ∈ {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x} → A ∩ Iio (φ Q) = A ∩ Iio (φ Q') → φ Q ≤ φ Q' → Q = Q' := fun Q Q' hQ hQ' e hle => by
-      have hr : ∀ Q ∈ {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x}, ∀ u ∈ (univ : Set ℂ), Ang Θ n (φ Q) → ¬ Ld (Rb c) (φ Q) u := fun Q hQ u hu h6 h7 =>
+  · have key : ∀ Q Q', Q ∈ {Q : Set ℂ | ∃ x, Gr c x < (1 / 2) ^ n ∧ x ∉ G Θ n c ∧ Q = P Θ n c x} → Q' ∈ {Q : Set ℂ | ∃ x, Gr c x < (1 / 2) ^ n ∧ x ∉ G Θ n c ∧ Q = P Θ n c x} → A ∩ Iio (φ Q) = A ∩ Iio (φ Q') → φ Q ≤ φ Q' → Q = Q' := fun Q Q' hQ hQ' e hle => by
+      have hr : ∀ Q ∈ {Q : Set ℂ | ∃ x, Gr c x < (1 / 2) ^ n ∧ x ∉ G Θ n c ∧ Q = P Θ n c x}, ∀ u ∈ (univ : Set ℂ), Ang Θ n (φ Q) → ¬ Ld (Rb c) (φ Q) u := fun Q hQ u hu h6 h7 =>
         h4 Q hQ (Or.inr ⟨φ Q, u, hu, h6, h7, Or.inr ⟨t Q, h2 Q hQ, rfl⟩⟩)
       have hT : max (t Q) (t Q') < (1 / 2) ^ n := max_lt (h3 Q hQ) (h3 Q' hQ')
       rw [h5 Q hQ, h5 Q' hQ', Z.rad_off (h2 Q hQ) (le_max_left _ (t Q')) hT (hr Q hQ), Z.rad_off (h2 Q' hQ') (le_max_right (t Q) _) hT (hr Q' hQ')]
@@ -96,6 +103,9 @@ theorem fin_pieces (n : ℕ) : {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c �
     rcases le_total (φ Q) (φ Q') with h | h
     · exact key Q Q' hQ hQ' e h
     · exact (key Q' Q hQ' hQ e.symm h).symm
+
+theorem fin_pieces (n : ℕ) : {Q : Set ℂ | ∃ x ∈ fill c, x ∉ G Θ n c ∧ Q = P Θ n c x}.Finite :=
+  (Z.fin_pieces' n).subset fun _ ⟨x, hx, h⟩ => ⟨x, by rw [Gr_fill hx]; positivity, h⟩
 
 /-- the rays at `α` over one angle -/
 lemma half {a : ℝ} (ha : a ∈ Θ) {b : ℝ} (hb : Ld (Rb c) b α) {m : ℤ} (e : 2 * b = 2 * a + m) : ∃ l : ℤ, b = a + l := by

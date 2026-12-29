@@ -12,6 +12,8 @@ public import MLC.DhF
 `DL-frame.md`, 2.1. Let `τ` be the tuning map of a small copy of period `n`, and `x₀ ≠ 1/4`.
 * `green_eq`: the straightenings of two model maps that agree near infinity have the same Green function there;
 * `green_low`: so the straightenings of the maps near a given one have one lower bound of the Green function outside the unit disk;
+* `Stn`, `stn_near`: the straightenings of the pairs near one pair, with one `K` and one `δ`; `cpy_of`: a quadratic-like restriction with such a straightening gives a copy `Cpy`;
+* `local_co`: the quadratic-like restrictions of the maps near one map, with one frame;
 * `local_copy`: **for all `x` near `x₀`, a map `Φ ∘ h⁻¹`, `h` a `K`-quasiconformal homeomorphism of the plane and `Φ` holomorphic and injective, takes `{G_x < δ}` into a given neighbourhood of `K_n(τ x₀)`, and `K(f_x)` to `K_n(τ x)`,
   and conjugates `f_x` to the `n`-th iterate**, with one `K` and one `δ`.
 No Beltrami coefficient depends on the parameter in a continuous way here; only the constants are uniform.
@@ -223,30 +225,18 @@ lemma dat_img {c : ℂ} {x y : M} {n q : ℕ} {U V N U' V' N₂ : Set ℂ} {ψ �
 
 /-! ## 4. The uniform copy -/
 
-/-- `Φ ∘ h⁻¹` is a copy of `{G_x < δ}` around the little filled Julia set `K_n(c)`, in `Z`; `h` is `K`-quasiconformal, `Φ` is holomorphic -/
-structure Cpy (c : ℂ) (n : ℕ) (x : ℂ) (K δ : ℝ) (Z : Set ℂ) (h : ℂ ≃ₜ ℂ) (Φ : ℂ → ℂ) : Prop where
-  qc : IsQCGeometric h K
-  diff : DifferentiableOn ℂ Φ (ball 0 1)
-  inj : InjOn Φ (ball 0 1)
-  near : ∀ u, Gr x (h u) < δ → u ∈ ball (0 : ℂ) 1
-  maps : ∀ u, Gr x (h u) < δ → Φ u ∈ Z
-  dyn : ∀ u, Gr x (h u) < δ → ∃ u', h u' = f x (h u) ∧ Φ u' = (f c)^[n] (Φ u)
-  top : Φ '' (h ⁻¹' {z | Gr x z = 0}) = Kn c n
-  kn : ∀ q, 2 ≤ q → ∀ (y : M) U V N ψ β, Lev.Dat Btt.Rb x q y U V N ψ β → Φ '' (h ⁻¹' Kn x q) = Kn c (n * q)
+/-- a pair `q` with its straightening `h`, a `K`-quasiconformal homeomorphism of the plane onto the plane of `f_y`; `{G_y < δ}` comes from the unit disk -/
+structure Stn (q : ℂ → ℂ) (ρ K δ : ℝ) (h : ℂ ≃ₜ ℂ) (y : ℂ) : Prop where
+  mem : y ∈ M
+  cj : Cj q ρ K h y
+  hl : Hl q h
+  near : ∀ u, Gr y (h u) < δ → ‖u‖ < 1
+  step : ∀ u, Gr y (h u) < δ → ∃ w : ℂ, ‖w‖ < 1 ∧ u = q w ∧ h (w ^ 2) = f y (h u)
+  dyn : ∀ w : ℂ, ‖w‖ < 1 → h (w ^ 2) = f y (h (q w))
 
-/-- **the maps near one map have such copies with one `K` and one `δ`** -/
-theorem local_copy {n : ℕ} {t t' : ℝ} {r : ℂ} {τ : M → M} (P : Po n t t' r) (T : Tuned n t t' r τ) {x₀ : M} (hx₀ : x₀ ≠ q4) {N₀ : Set ℂ} (hN₀ : IsOpen N₀) (hK₀ : Kn (τ x₀ : M) n ⊆ N₀) :
-    ∃ K δ Z, 0 < δ ∧ IsCompact Z ∧ Z ⊆ N₀ ∧ ∀ᶠ x : M in 𝓝 x₀, ∃ h Φ, Cpy (τ x : M) n x K δ Z h Φ := by
-  have hn := Tn.npos P
-  have hco : ∀ x : M, ((τ x : M) : ℂ) ∈ Co n t t' r := fun x => by rw [← T.img]; exact ⟨_, ⟨x, rfl⟩, rfl⟩
-  have hne : ∀ x : M, x ≠ q4 → ((τ x : M) : ℂ) ≠ r := fun x hx e => hx (T.inj (Subtype.ext (e.trans T.root.symm)))
-  -- a restriction of the base map in `N₀`
-  obtain ⟨U₀, V₀, hQ₀, hC₀⟩ := T.cls x₀ (.inl hx₀)
-  have hk₀ := Tn.kn_of hn hQ₀ hC₀.1 hC₀.2.1
-  obtain ⟨A, V₁, hA, hAs, -⟩ := hQ₀.deep hC₀.1 hN₀ (by rwa [← hk₀])
-  have hAU : A ⊆ U₀ := fun z hz => (hAs (subset_closure hz)).2
-  have hkA : Kn (τ x₀ : M) n = Kf (f (τ x₀ : M))^[n] A := by rw [hk₀]; exact (McM.mcm511 _ _ _ _ _ hQ₀ hA hAU).symm
-  obtain ⟨φ, χ, p, c₀, a, R, ρ, Z, N, hφ, c1, c3, c4, ha, ha1, Pp, hZ, hZp, h0Z, hZA, hN, hKN, hNZ, hfr⟩ := frame hA
+/-- **the pairs near one pair have straightenings with one `K` and one `δ`** -/
+theorem stn_near {p : ℂ → ℂ} {R ρ : ℝ} (Pp : Pair p R ρ) :
+    ∃ K δ d, 0 < δ ∧ 0 < d ∧ ∀ q : ℂ → ℂ, Pair q R ρ → (∀ w ∈ ball (0 : ℂ) R, ‖q w - p w‖ ≤ d) → q 0 ∈ Kp q → ∃ h y, Stn q ρ K δ h y := by
   have hR := Pp.one_lt
   have hρ := Pp.lt_one
   set ρ₁ := (1 + ρ) / 2 with hρ₁
@@ -262,9 +252,90 @@ theorem local_copy {n : ℕ} {t t' : ℝ} {r : ℂ} {τ : M → M} (P : Po n t t
   have hh₀' := hol_on hq₀ hM.openO (hh₀.mono fun z h1 h2 => dz_hol (h1 (.inr h2)))
   obtain ⟨δ, hδ, hlow⟩ := green_low (H := H₀) (x := y₀) (Q := Qm L) r2 (fun z hz => hM.maps hz) (fun z hz => hM.esc z hz) fun z _ => hd₀ z
   obtain ⟨d₀, hd0, htub⟩ := tubing Pp r1 r2 s1 sR
-  obtain ⟨ε, hε, Λ, hΛ, hfr⟩ := hfr (d₀ / 2) (half_pos hd0)
   set K₁ := KL * ((1 + 1 / 2) / (1 - 1 / 2)) with hK₁
-  refine ⟨(1 + (K₁ - 1) / (K₁ + 1)) / (1 - (K₁ - 1) / (K₁ + 1)), δ / 2, Z, half_pos hδ, hZ, fun z hz => (hAs (subset_closure (hZA hz))).1, ?_⟩
+  refine ⟨(1 + (K₁ - 1) / (K₁ + 1)) / (1 - (K₁ - 1) / (K₁ + 1)), δ / 2, d₀ / 2, half_pos hδ, half_pos hd0, fun q Q hq hq0 => ?_⟩
+  -- the tubing and the model
+  obtain ⟨h₀, b, t1, t2, t3, t4⟩ := htub p q Pp.diff Q.diff (fun w _ => by simp [hd0.le]) (fun w hw => (hq w hw).trans (by linarith)) (d₀ / 2) (half_pos hd0) (by linarith) hq
+  have t2' : b.normInf ≤ 1 / 2 := t2.trans_eq (by field_simp)
+  have hg₀ := geo_le t1 t2' (by norm_num)
+  obtain ⟨m1, m2, -⟩ := model_push Q r1 sR hM hL hg₀ (fun w hw => t3 w (mem_ball_zero_iff.2 hw)) t4
+  have m3 : IsQCGeometric (h₀.symm.trans L) K₁ := hKL.comp (symm_geometric hg₀)
+  obtain ⟨h, y, hy, C, Lh, hdy, hol⟩ := cj_k Q (by linarith) (by linarith) sR m1 m2 m3 hq0
+  have hid : ∀ z : ℂ, ρ₁ < ‖z‖ → h₀.symm z = z := fun z hz => by rw [Homeomorph.symm_apply_eq]; exact (t4 z hz.le).symm
+  have hO : IsOpen {z : ℂ | ρ₁ < ‖z‖} := isOpen_lt continuous_const continuous_norm
+  have near : ∀ u, Gr y (h u) < δ → ‖u‖ < 1 := fun u hu => by
+    by_contra! h1
+    have h2 := green_le (H := h) (H' := H₀) (x := y) (x' := y₀) (Q := Qm L) (r := ρ₁) (fun z hz => hM.maps hz) (fun z hz => hM.esc z hz) (fun z hz => hol.differentiableAt (hO.mem_nhds hz)) (fun z hz => hh₀'.differentiableAt (hO.mem_nhds hz))
+      (fun z hz => by rw [← hdy, Qm, Qm, Homeomorph.trans_apply, hid z hz]) (fun z _ => hd₀ z) (u := u) (by linarith)
+    linarith [hlow u h1]
+  refine ⟨h, y, hy, C, Lh, fun u hu => near u (by linarith), fun u hu => ?_, fun w hw => by rw [← hdy, Qm, m2 w (hw.trans s1)]⟩
+  have h1 := near (Qm (h₀.symm.trans L) u) (by rw [hdy, Gr_f]; linarith)
+  rw [Qm, norm_pow] at h1
+  have h2 : ‖h₀.symm.trans L u‖ < 1 := lt_of_pow_lt_pow_left₀ 2 one_pos.le (by simpa using h1)
+  exact ⟨_, h2, (h₀.symm.trans L).injective (m2 _ (h2.trans s1)).symm, by rw [← hdy]; rfl⟩
+
+/-- `Φ ∘ h⁻¹` is a copy of `{G_x < δ}` around the little filled Julia set `K_n(c)`, in `Z`; `h` is `K`-quasiconformal, `Φ` is holomorphic -/
+structure Cpy (c : ℂ) (n : ℕ) (x : ℂ) (K δ : ℝ) (Z : Set ℂ) (h : ℂ ≃ₜ ℂ) (Φ : ℂ → ℂ) : Prop where
+  qc : IsQCGeometric h K
+  diff : DifferentiableOn ℂ Φ (ball 0 1)
+  inj : InjOn Φ (ball 0 1)
+  near : ∀ u, Gr x (h u) < δ → u ∈ ball (0 : ℂ) 1
+  maps : ∀ u, Gr x (h u) < δ → Φ u ∈ Z
+  dyn : ∀ u, Gr x (h u) < δ → ∃ u', h u' = f x (h u) ∧ Φ u' = (f c)^[n] (Φ u)
+  zero : Φ (h.symm 0) = 0
+  top : Φ '' (h ⁻¹' {z | Gr x z = 0}) = Kn c n
+  kn : ∀ q, 2 ≤ q → ∀ (y : M) U V N ψ β, Lev.Dat Btt.Rb x q y U V N ψ β → Φ '' (h ⁻¹' Kn x q) = Kn c (n * q)
+
+/-- **a quadratic-like restriction and the straightening of its pair give a copy** -/
+theorem cpy_of {n : ℕ} {t t' : ℝ} {r c : ℂ} (P : Po n t t' r) (hc : c ∈ Co n t t' r) (hr : c ≠ r) {ψ φ χ p : ℂ → ℂ} {W X : Set ℂ} {R ρ K δ : ℝ} (S : TnE.Co (f c)^[n] ψ φ χ p W X R ρ) {x : M} (hC : Cls x (f c)^[n] W)
+    {h : ℂ ≃ₜ ℂ} {y : ℂ} (T : Stn p ρ K δ h y) : Cpy c n x K δ W h φ := by
+  have hn := Tn.npos P
+  have b0 : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
+  obtain rfl : y = x := strUnique _ _ _ ⟨y, T.mem⟩ x S.ql (S.cls hC.1 T.mem T.cj T.hl) hC |> congrArg Subtype.val
+  obtain ⟨β, hD⟩ := dat_cj P hc hr S hC T.cj T.dyn
+  have hWX := S.ql.subset
+  refine ⟨T.cj.qc, S.tgt.diff, S.tgt.inj, fun u hu => mem_ball_zero_iff.2 (T.near u hu), fun u hu => ?_, fun u hu => ?_, ?_, ?_, fun k hk2 y U V N ψ β B => ?_⟩
+  · obtain ⟨w, w1, rfl, -⟩ := T.step u hu
+    have hw := mem_ball_zero_iff.2 w1
+    rw [S.φp hw]; exact S.mψ hw
+  · obtain ⟨w, w1, rfl, w3⟩ := T.step u hu
+    have hw := mem_ball_zero_iff.2 w1
+    refine ⟨w ^ 2, w3, ?_⟩
+    rw [S.φp hw, S.dyn w hw]
+  · have e : h.symm 0 = p 0 := by rw [Homeomorph.symm_apply_eq, T.cj.zero]
+    rw [e, S.φp b0, S.src.zero]
+  · rw [Tn.kn_of hn S.ql hC.1 hC.2.1, ← Tn.fill_eq, ← hD.img]
+    exact back S h fun z hz => hWX (hz 0)
+  · obtain ⟨i1, i2⟩ := dat_img hn hk2 hD B
+    rw [← i2]
+    exact back S h fun z hz => hWX (i1 hz 0)
+
+/-- **the maps near one map have quadratic-like restrictions with one frame** `R`, `ρ`, near one pair, in a given neighbourhood of `K_n(τ x₀)` -/
+theorem local_co {n : ℕ} {t t' : ℝ} {r : ℂ} {τ : M → M} (P : Po n t t' r) (T : Tuned n t t' r τ) {x₀ : M} (hx₀ : x₀ ≠ q4) {N₀ : Set ℂ} (hN₀ : IsOpen N₀) (hK₀ : Kn (τ x₀ : M) n ⊆ N₀) :
+    ∃ (p₀ : ℂ → ℂ) (R ρ : ℝ) (Z Z₁ : Set ℂ), Pair p₀ R ρ ∧ IsCompact Z ∧ Z ⊆ N₀ ∧ IsCompact Z₁ ∧ Z₁ ⊆ N₀ ∧ ∀ d > 0, ∀ᶠ x : M in 𝓝 x₀, ∃ (ψ φ χ q : ℂ → ℂ) (W X : Set ℂ),
+      TnE.Co (f (τ x : M))^[n] ψ φ χ q W X R ρ ∧ Cls x (f (τ x : M))^[n] W ∧ W ⊆ Z ∧ X ⊆ Z₁ ∧ ∀ w ∈ ball (0 : ℂ) R, ‖q w - p₀ w‖ ≤ d := by
+  have hn := Tn.npos P
+  have hco : ∀ x : M, ((τ x : M) : ℂ) ∈ Co n t t' r := fun x => by rw [← T.img]; exact ⟨_, ⟨x, rfl⟩, rfl⟩
+  have hne : ∀ x : M, x ≠ q4 → ((τ x : M) : ℂ) ≠ r := fun x hx e => hx (T.inj (Subtype.ext (e.trans T.root.symm)))
+  -- a restriction of the base map in `N₀`
+  obtain ⟨U₀, V₀, hQ₀, hC₀⟩ := T.cls x₀ (.inl hx₀)
+  have hk₀ := Tn.kn_of hn hQ₀ hC₀.1 hC₀.2.1
+  have gc : Continuous (f (τ x₀ : M))^[n] := (Pseudo.f_iter_diff _ n).continuous
+  obtain ⟨A, V₁, hA, hAs, -⟩ := hQ₀.deep hC₀.1 (hN₀.inter (hN₀.preimage gc)) (subset_inter (by rwa [← hk₀]) fun z hz => hK₀ (by rw [hk₀]; exact HC.Kf_maps hz))
+  have hAU : A ⊆ U₀ := fun z hz => (hAs (subset_closure hz)).2
+  have hkA : Kn (τ x₀ : M) n = Kf (f (τ x₀ : M))^[n] A := by rw [hk₀]; exact (McM.mcm511 _ _ _ _ _ hQ₀ hA hAU).symm
+  have hV₁ : V₁ ⊆ (f (τ x₀ : M))^[n] '' closure A := by
+    obtain ⟨⟨ψ, φ, h1, h2, h3⟩, -, -⟩ := hA
+    intro z hz
+    rw [← h2.image] at hz
+    obtain ⟨u, hu, rfl⟩ := hz
+    obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq u two_pos
+    have hw1 : w ∈ ball (0 : ℂ) 1 := by
+      rw [mem_ball_zero_iff] at hu ⊢; rw [← hw, norm_pow] at hu; exact lt_of_pow_lt_pow_left₀ 2 one_pos.le (by simpa using hu)
+    exact ⟨ψ w, subset_closure (h1.image ▸ mem_image_of_mem ψ hw1), by rw [h3 w hw1, hw]⟩
+  obtain ⟨φ, χ, p, c₀, a, R, ρ, Z, N, hφ, c1, c3, c4, ha, ha1, Pp, hZ, hZp, h0Z, hZA, hN, hKN, hNZ, hfr⟩ := frame hA
+  refine ⟨p, R, ρ, Z, (f (τ x₀ : M))^[n] '' closure A, Pp, hZ, fun z hz => (hAs (subset_closure (hZA hz))).1.1, hA.2.1.image gc, fun z hz => by obtain ⟨u, hu, rfl⟩ := hz; exact (hAs hu).1.2, fun d hd => ?_⟩
+  obtain ⟨ε, hε, Λ, hΛ, hfr⟩ := hfr d hd
   -- the maps near the base map
   have hcont : Continuous fun x : M => ((τ x : M) : ℂ) := continuous_subtype_val.comp T.cont
   have ev1 : ∀ᶠ x : M in 𝓝 x₀, Kn (τ x : M) n ⊆ N :=
@@ -281,48 +352,25 @@ theorem local_copy {n : ℕ} {t t' : ℝ} {r : ℂ} {τ : M → M} (P : Po n t t
   have hCl : Cl (f (τ x₀ : M))^[n] (f c)^[n] A Z ε := ⟨(Pseudo.f_iter_diff c n).differentiableOn, deriv_ql hQ, e2⟩
   obtain ⟨v, v', q, q', ⟨n1, -⟩, ⟨n2, -⟩, ⟨n3, -⟩, -, n5, -⟩ := hfr _ _ hCl hCl 0 fun z _ => by simp
   have S := n1.co ha hφ c1 c3 fun z hz => (c4 z hz).2
-  set W := Nr.W φ q a v with hW
-  have horb : ∀ k, ((f c)^[n])^[k] 0 ∈ Kf (f c)^[n] U := fun k => by
+  have hk0 : (0 : ℂ) ∈ Kf (f c)^[n] (Nr.W φ q a v) := fun k => n2 (e1 (by
+    rw [hk]
     induction k with
     | zero => exact hC.1
-    | succ k ih => rw [Function.iterate_succ_apply']; exact HC.Kf_maps ih
-  have hk0 : (0 : ℂ) ∈ Kf (f c)^[n] W := fun k => n2 (e1 (by rw [hk]; exact horb k))
-  have hKK : Kf (f c)^[n] U = Kf (f c)^[n] W := McL.mcM71 n c _ _ _ _ hn hQ S.ql hC.1 hC.2.1 hk0
-  have hCW : Cls x (f c)^[n] W := by unfold Cls at hC ⊢; rwa [← hKK]
-  -- the tubing and the model
-  obtain ⟨h₀, b, t1, t2, t3, t4⟩ := htub p q Pp.diff n1.pair.diff (fun w _ => by simp [hd0.le]) (fun w hw => (n5 w hw).1.trans (by linarith)) (d₀ / 2) (half_pos hd0) (by linarith) fun w hw => (n5 w hw).1
-  have t2' : b.normInf ≤ 1 / 2 := t2.trans_eq (by field_simp)
-  have hg₀ := geo_le t1 t2' (by norm_num)
-  obtain ⟨m1, m2, -⟩ := model_push n1.pair r1 sR hM hL hg₀ (fun w hw => t3 w (mem_ball_zero_iff.2 hw)) t4
-  have m3 : IsQCGeometric (h₀.symm.trans L) K₁ := hKL.comp (symm_geometric hg₀)
-  obtain ⟨h, y, hy, C, Lh, hdy, hol⟩ := cj_k n1.pair (by linarith) (by linarith) sR m1 m2 m3 (S.zero hk0)
-  obtain rfl : y = x := strUnique _ _ _ ⟨y, hy⟩ x S.ql (S.cls hk0 hy C Lh) hCW |> congrArg Subtype.val
-  have hid : ∀ z : ℂ, ρ₁ < ‖z‖ → h₀.symm z = z := fun z hz => by rw [Homeomorph.symm_apply_eq]; exact (t4 z hz.le).symm
-  have hO : IsOpen {z : ℂ | ρ₁ < ‖z‖} := isOpen_lt continuous_const continuous_norm
-  have near : ∀ u, Gr x (h u) < δ → ‖u‖ < 1 := fun u hu => by
-    by_contra! h1
-    have h2 := green_le (H := h) (H' := H₀) (x := x) (x' := y₀) (Q := Qm L) (r := ρ₁) (fun z hz => hM.maps hz) (fun z hz => hM.esc z hz) (fun z hz => hol.differentiableAt (hO.mem_nhds hz)) (fun z hz => hh₀'.differentiableAt (hO.mem_nhds hz))
-      (fun z hz => by rw [← hdy, Qm, Qm, Homeomorph.trans_apply, hid z hz]) (fun z _ => hd₀ z) (u := u) (by linarith)
-    linarith [hlow u h1]
-  -- the dynamics
-  have step : ∀ u, Gr x (h u) < δ / 2 → ∃ w : ℂ, ‖w‖ < 1 ∧ u = q w ∧ h (w ^ 2) = f x (h u) := fun u hu => by
-    have h1 := near (Qm (h₀.symm.trans L) u) (by rw [hdy, Gr_f]; linarith)
-    rw [Qm, norm_pow] at h1
-    have h2 : ‖h₀.symm.trans L u‖ < 1 := lt_of_pow_lt_pow_left₀ 2 one_pos.le (by simpa using h1)
-    exact ⟨_, h2, (h₀.symm.trans L).injective (m2 _ (h2.trans s1)).symm, by rw [← hdy]; rfl⟩
-  obtain ⟨β, hD⟩ := dat_cj P (hco x) (hne x hx) S hCW C fun w hw => by rw [← hdy, Qm, m2 w (hw.trans s1)]
-  have hWX := S.ql.subset
-  refine ⟨h, _, C.qc, S.tgt.diff, S.tgt.inj, fun u hu => mem_ball_zero_iff.2 (near u (by linarith)), fun u hu => ?_, fun u hu => ?_, ?_, fun k hk2 y U V N ψ β B => ?_⟩
-  · obtain ⟨w, w1, rfl, -⟩ := step u hu
-    exact n3 ⟨w, mem_ball_zero_iff.2 w1, rfl⟩
-  · obtain ⟨w, w1, rfl, w3⟩ := step u hu
-    have hw := mem_ball_zero_iff.2 w1
-    refine ⟨w ^ 2, w3, ?_⟩
-    rw [S.φp hw, S.dyn w hw]
-  · rw [hk, hKK, ← Tn.fill_eq, ← hD.img]
-    exact back S h fun z hz => hWX (hz 0)
-  · obtain ⟨i1, i2⟩ := dat_img hn hk2 hD B
-    rw [← i2]
-    exact back S h fun z hz => hWX (i1 hz 0)
+    | succ k ih => rw [Function.iterate_succ_apply']; exact HC.Kf_maps ih))
+  have hKK : Kf (f c)^[n] U = Kf (f c)^[n] (Nr.W φ q a v) := McL.mcM71 n c _ _ _ _ hn hQ S.ql hC.1 hC.2.1 hk0
+  refine ⟨_, _, _, q, _, _, S, by unfold Cls at hC ⊢; rwa [← hKK], n3, ?_, fun w hw => (n5 w hw).1⟩
+  rintro _ ⟨w, hw, rfl⟩
+  exact hV₁ (by rw [← hφ.image]; exact mem_image_of_mem φ (n1.aff_mem (mem_ball_zero_iff.1 hw).le))
+
+/-- **the maps near one map have such copies with one `K` and one `δ`** -/
+theorem local_copy {n : ℕ} {t t' : ℝ} {r : ℂ} {τ : M → M} (P : Po n t t' r) (T : Tuned n t t' r τ) {x₀ : M} (hx₀ : x₀ ≠ q4) {N₀ : Set ℂ} (hN₀ : IsOpen N₀) (hK₀ : Kn (τ x₀ : M) n ⊆ N₀) :
+    ∃ K δ Z, 0 < δ ∧ IsCompact Z ∧ Z ⊆ N₀ ∧ ∀ᶠ x : M in 𝓝 x₀, ∃ h Φ, Cpy (τ x : M) n x K δ Z h Φ := by
+  obtain ⟨p₀, R, ρ, Z, Z₁, Pp, hZ, hZN, -, -, hev⟩ := local_co P T hx₀ hN₀ hK₀
+  obtain ⟨K, δ, d, hδ, hd, hs⟩ := stn_near Pp
+  refine ⟨K, δ, Z, hδ, hZ, hZN, ?_⟩
+  filter_upwards [hev d hd, isOpen_ne.mem_nhds hx₀] with x ⟨ψ, φ, χ, q, W, X, S, hC, hW, _, hq⟩ hx
+  obtain ⟨h, y, D⟩ := hs q S.pair hq (S.zero hC.1)
+  have C := cpy_of P (by rw [← T.img]; exact ⟨_, ⟨x, rfl⟩, rfl⟩) (fun e => hx (T.inj (Subtype.ext (e.trans T.root.symm)))) S hC D
+  exact ⟨h, φ, { C with maps := fun u hu => hW (C.maps u hu) }⟩
 
 end MLC.Wd

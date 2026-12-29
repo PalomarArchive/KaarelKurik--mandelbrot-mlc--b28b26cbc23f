@@ -2,6 +2,7 @@ module
 
 public import MLC.WvQ
 public import MLC.WvN
+public import MLC.MxB
 
 public section
 
@@ -235,7 +236,7 @@ section
 variable {l : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ}
 
 /-- **The rays of the island over the marks**, for a nest with a chain: `e1 … 1`, `e2 … 1` are the marks of the place 1. -/
-theorem ray_back (S : Nst c (l + 2) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i : ℕ} (hi : i < n l) (r : ℕ) {θ : ℝ} {z : ℂ} (hz : z ∈ Il c (n l) (n (l + 1)) (K l) i r) (h : Ld (Rb c) θ z) (d : Bool) {a : ℤ}
+theorem ray_back (S : Nsw c (l + 1) (l + 2) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i : ℕ} (hi : i < n l) (r : ℕ) {θ : ℝ} {z : ℂ} (hz : z ∈ Il c (n l) (n (l + 1)) (K l) i r) (h : Ld (Rb c) θ z) (d : Bool) {a : ℤ}
     (e : 2 ^ (r * n l) * θ = (if d then e2 l n t t' i 1 else e1 l n t t' i 1) + a) :
     (∃ b : ℤ, θ = (if d then e2 l n t t' i (r + 1) else e1 l n t t' i (r + 1)) + b) ∨
       (∃ b : ℤ, θ + b ∈ Ioo (e1 l n t t' i (r + 1)) (e2 l n t t' i (r + 1))) ∧ ∀ τ > 0, Rb c θ τ ∈ Gs c l n t t' x i (r + 1) := by

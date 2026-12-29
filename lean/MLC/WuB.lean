@@ -1,6 +1,7 @@
 module
 
 public import MLC.WuA
+public import MLC.MxB
 
 public section
 
@@ -27,15 +28,15 @@ open MLC.Btt (Rb)
 variable {c : ℂ} {l : ℕ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {y y' : ℕ → ℂ} {K : ℕ → Set ℂ} {x : ℕ → ℂ}
 
 /-- a nest without its last levels -/
-lemma nst_le {N M : ℕ} (S : Nst c M n t t' y y' K) (h1 : 1 ≤ N) (h : N ≤ M) : Nst c N n t t' y y' K :=
+lemma nst_le {L N M : ℕ} (S : Nsw c L M n t t' y y' K) (h1 : 1 ≤ N) (h : N ≤ M) : Nsw c L N n t t' y y' K :=
   ⟨h1, S.zero, fun k hk => S.lt k (hk.trans_le h), fun k hk => S.dvd k (hk.trans_le h), fun k h2 hk => S.lv k h2 (hk.trans h), fun k h2 hk => S.sat k h2 (hk.trans h), fun k hk => S.per k (hk.trans_le h)⟩
 
 /-- the sectors before the places increase -/
-lemma gs_mono (S : Nst c (l + 2) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i : ℕ} (hi : i < n l) {j j' : ℕ} (h : j ≤ j') : Gs c l n t t' x i j ⊆ Gs c l n t t' x i j' :=
+lemma gs_mono (S : Nsw c (l + 1) (l + 2) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i : ℕ} (hi : i < n l) {j j' : ℕ} (h : j ≤ j') : Gs c l n t t' x i j ⊆ Gs c l n t t' x i j' :=
   monotone_nat_of_le_succ (f := fun j => Gs c l n t t' x i j) (fun j => (cx_of S hl C).gi_mono hi j) h
 
 /-- **No connected set passes an obstacle without meeting it or the first ray of one of its two sides.** `X false`, `X true` as in `Case1` -/
-theorem no_pass (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {k i j : ℕ} (hk : k = l + 1 ∨ k = l + 2) (hi : i < n l) {X : Bool → ℝ × ℝ} {T : Set ℂ}
+theorem no_pass (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {k i j : ℕ} (hk : k = l + 1 ∨ k = l + 2) (hi : i < n l) {X : Bool → ℝ × ℝ} {T : Set ℂ}
     (hX : ∀ ε : Bool, (if ε then 2 ^ i * hh (t' l) (n l * (j + 1)) (t k) ≤ (X ε).1 ∧ (X ε).2 ≤ 2 ^ i * hh (t' l) (n l * (j + 1)) (t' k) else 2 ^ i * hh (t l) (n l * (j + 1)) (t k) ≤ (X ε).1 ∧ (X ε).2 ≤ 2 ^ i * hh (t l) (n l * (j + 1)) (t' k)))
     (hs : ∀ ε, Side c ((f c)^[i] '' Ob c l n t t' K x k j) T (X ε).1 (X ε).2) :
     ∃ z ∈ (f c)^[i] '' Ob c l n t t' K x k j, ∃ z' ∈ (f c)^[i] '' Ob c l n t t' K x k j, Ld (Rb c) (X false).1 z ∧ Ld (Rb c) (X true).1 z' ∧
@@ -57,7 +58,7 @@ theorem no_pass (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n 
   exact (h3 (hne.mono (inter_subset_inter_right _ (closure_mono (gs_mono S' hl C hi h1))))).trans (gs_mono S' hl C hi h2)
 
 /-- **Two islands through thin obstacles that are not neighbours are disjoint**, at the time `s · n l` -/
-theorem isl_disj (S : Nst c (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i j j' s : ℕ} (hi : i < n l) (hj : j + 1 < j') (hs : j' < s) {z z' : ℂ} (hz : z ∈ (f c)^[i] '' Ob c l n t t' K x (l + 2) j) (hz' : z' ∈ (f c)^[i] '' Ob c l n t t' K x (l + 2) j') :
+theorem isl_disj (S : Nsw c (l + 1) (l + 3) n t t' y y' K) (hl : 1 ≤ l) (C : Chn c l n t t' y K x) {i j j' s : ℕ} (hi : i < n l) (hj : j + 1 < j') (hs : j' < s) {z z' : ℂ} (hz : z ∈ (f c)^[i] '' Ob c l n t t' K x (l + 2) j) (hz' : z' ∈ (f c)^[i] '' Ob c l n t t' K x (l + 2) j') :
     Disjoint (connectedComponentIn ((f c)^[s * n l] ⁻¹' PBw.Lit c (n (l + 2))) z) (connectedComponentIn ((f c)^[s * n l] ⁻¹' PBw.Lit c (n (l + 2))) z') := by
   have S' := nst_le S (N := l + 2) (by omega) (by omega)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, h⟩ := obst S' hl C i hi (l + 1) (Or.inl rfl) j _ rfl

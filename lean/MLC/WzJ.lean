@@ -4,6 +4,7 @@ public import MLC.WzI
 public import MLC.Wr5E
 public import MLC.Wr5B
 public import MLC.Wr5I
+public import MLC.MxB
 
 public section
 
@@ -26,7 +27,7 @@ open MLC.HC MLC.StarRot MLC.Lit
 open MLC.Prim (fill)
 open MLC.Btt (Rb)
 open MLC.Fl (Filled Yk Kk Uk)
-open MLC.Wd (Lvs Stage Base)
+open MLC.Wd (Lvm Stage Base)
 open MLC.PBw (Lit)
 
 variable {c : ℂ}
@@ -348,7 +349,7 @@ lemma ts_sat (Z : Stage c n J l p U CC L Y pr fs is) (hS : Snd c n l a₁ (s * n
   rwa [hS.pre] at h4
 
 /-- **the arc over a side in the second cover** -/
-theorem arcs_case (HL : Lvs b c n t t' ρ y) (Z : Stage c n J l p U CC L Y pr fs is) (N : Nst c (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a₁ ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
+theorem arcs_case (HL : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U CC L Y pr fs is) (N : Nsw c (l + 1) (l + 3) n t t' y y' K) (ha : Bsh c (n (l - 1)) (n l) a₁ ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
     (hS : Snd c n l a₁ (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p)) h₃ P₃ D K' r E) (hT : IsT c n t t' y y' l a₁ k M i₀ T) {h₄ : ℝ} {Q₄ : ℂ → ℂ} (A : AC (Ts c n l p pr s D K' r T) (D \ Ts c n l p pr s D K' r T) Q₄ h₄)
     {SS : Set ℂ} {qS : ℂ → ℂ} {hS' : ℝ} {ΛS : ℝ → ℝ → ℂ} {z z' : ℂ} {X : ℝ × ℝ} (LS : La c SS qS hS' ΛS) (R : Rg2 c SS z z' X.1 X.2) (hzz : z ≠ z') (hST : SS ⊆ (fun z => pr (s * p) (r z)) '' Ts c n l p pr s D K' r T) (hTR : Disjoint ((f c)^[s * n l] ⁻¹' T) (Rgn c SS z z' X.1 X.2))
     {g : Cv} {β H : ℝ → ℂ} {a u : ℝ} (hg : InjOn g.γ (Ioo a u)) (hga : g.a ≤ a) (hgu : u ≤ g.b) (hau : a < u) (hb : ContinuousOn β (Icc a u)) (hbD : MapsTo β (Icc a u) D) (hbg : ∀ t ∈ Ioo a u, r (β t) = g.γ t) (hb0 : β a ∈ Ts c n l p pr s D K' r T) (hb1 : β u ∈ Ts c n l p pr s D K' r T)

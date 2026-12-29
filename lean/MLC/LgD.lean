@@ -4,16 +4,16 @@ public import MLC.LgB
 public import MLC.LgC
 public import MLC.LyItf
 
-public section
+@[expose] public section
 
 /-! # Graphs of hybrid classes in a slice, IV: `Graphs` from `Mating` and `UniqLine`
 
 Paper proof: `notes-review/Lyubich99-plan.md`, section 3, P9.
 * `centers`: a point of `∂M` is a limit of centers (the proof is that of `Tn.dense`, whose statement gives attracting parameters only);
 * `exists_dir`: a direction in which the equation `(fn h)^n (0) = 0` has a nonzero derivative;
-* `mate`: the maps of `Mating` are in the slice;
+* `mate_eq`, `mate`: the maps of `Mating` are in the slice;
 * `ends`: near `h₀` a class near `y₀` does not come near the ends of the vertical segments `|l| ≤ r`, uniformly in the class. So one `r` and one ball serve all centers, whatever their periods;
-* `graphs`: **P9**. -/
+* `graphs_all`: **P9 for all boundary points and centers near `y₀`** (`Graph`); `graphs`: its form with a sequence of centers. -/
 
 open Set Filter Topology Metric Complex
 
@@ -145,10 +145,10 @@ theorem exists_dir (hU : IsOpen U) (hb : Bornology.IsBounded U) {m : Tan U} {n :
 /-! ## Mating, in the slice -/
 
 /-- the maps of `Mating` are points of the slice, near its base point -/
-theorem mate {y₀ : M} {g : ℂ → ℂ} {V' V U₀ U₁ : Set ℂ} {y : ℕ → M} {G : ℕ → ℂ → ℂ} (hg : QL g V' V) (hU₁ : U₁ ⊆ U₀) (hU₀ : U₀ ⊆ V') (hG : TendstoUniformlyOn G g atTop U₀)
-    (hGj : ∀ᶠ j in atTop, DifferentiableOn ℂ (G j) U₀ ∧ Nrm (G j) ∧ ∃ E P, QL (G j) E P ∧ U₁ ⊆ E ∧ Cls (y j) (G j) E)
+theorem mate_eq {ι : Type*} {L : Filter ι} {y₀ : M} {g : ℂ → ℂ} {V' V U₀ U₁ : Set ℂ} {G : ι → ℂ → ℂ} (hg : QL g V' V) (hU₁ : U₁ ⊆ U₀) (hU₀ : U₀ ⊆ V') (hG : TendstoUniformlyOn G g L U₀)
+    (hGj : ∀ᶠ j in L, DifferentiableOn ℂ (G j) U₀ ∧ Nrm (G j))
     {h₀ : Tan U} (S : Slice y₀ U Q h₀) (hUo₀ : IsOpen U₀) (hcl : closure U ⊆ U₁) (he : EqOn (fn h₀) g U) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ j in atTop, ∃ m ∈ ball h₀ ε, Cls (y j) (fn m) (cs (fn m) U Q) := by
+    ∀ᶠ j in L, ∃ m ∈ ball h₀ ε, (∀ z ∈ closure U, fn m z = G j z) ∧ ∀ E P, QL (G j) E P → U₁ ⊆ E → Kf (fn m) (cs (fn m) U Q) = Kf (G j) E ∧ ∀ x : ℂ, Cls x (G j) E → Cls x (fn m) (cs (fn m) U Q) := by
   obtain ⟨W, hW⟩ := S.src
   have hU := hW.isOpen
   have hbd : Bornology.IsBounded U := hW.2.1.isBounded.subset subset_closure
@@ -157,7 +157,7 @@ theorem mate {y₀ : M} {g : ℂ → ℂ} {V' V U₀ U₁ : Set ℂ} {y : ℕ �
   have he' : EqOn (fn h₀) g (closure U) := by
     refine he.of_subset_closure (fn_diff h₀).2 (hg.diff.continuousOn.mono (hcl.trans (hU₁.trans hU₀))) subset_closure le_rfl
   have hη : 0 < min ε δ / 2 := by positivity
-  filter_upwards [hGj, Metric.tendstoUniformlyOn_iff.1 hG _ hη] with j ⟨g1, g2, E, P, g3, g4, g5⟩ g6
+  filter_upwards [hGj, Metric.tendstoUniformlyOn_iff.1 hG _ hη] with j ⟨g1, g2⟩ g6
   obtain ⟨m, hm⟩ := exists_tan (U := U) (F := fun z => G j z - z ^ 2) hbd
     (DifferentiableOn.diffContOnCl fun z hz => (((g1.differentiableAt (hUo₀.mem_nhds (hU₁ (hcl hz)))).sub (by fun_prop))).differentiableWithinAt)
     (g2.congr_left fun z => by ring)
@@ -166,13 +166,22 @@ theorem mate {y₀ : M} {g : ℂ → ℂ} {V' V U₀ U₁ : Set ℂ} {y : ℕ �
     rw [hmG z hz, he' hz, ← dist_eq_norm, dist_comm]; exact (g6 z (hU₁ (hcl hz))).le
   have hlt : ‖m - h₀‖ < min ε δ := hd.trans_lt (half_lt_self (by positivity))
   have hgood := hδ' m (mem_ball_iff_norm.2 (hlt.trans_le (min_le_right _ _)))
-  refine ⟨m, mem_ball_iff_norm.2 (hlt.trans_le (min_le_left _ _)), ?_⟩
+  refine ⟨m, mem_ball_iff_norm.2 (hlt.trans_le (min_le_left _ _)), hmG, fun E P g3 g4 => ?_⟩
   have hcsU : cs (fn m) U Q ⊆ U := fun z hz => (cs_subset _ _ _ hz).1
   have e1 : EqOn (fn m) (G j) (cs (fn m) U Q) := fun z hz => hmG z (subset_closure (hcsU hz))
   have hK : Kf (fn m) (cs (fn m) U Q) = Kf (G j) E := by
     rw [Kf_congr e1]
     exact McM.mcm511 _ _ _ _ _ g3 (hgood.ql.congr e1) fun z hz => g4 (hcl (subset_closure (hcsU hz)))
-  exact g5.transfer hK hU (by rw [← hK]; exact Kf_subset.trans hcsU) fun z hz => (hmG z (subset_closure hz)).symm
+  exact ⟨hK, fun x g5 => g5.transfer hK hU (by rw [← hK]; exact Kf_subset.trans hcsU) fun z hz => (hmG z (subset_closure hz)).symm⟩
+
+theorem mate {ι : Type*} {L : Filter ι} {y₀ : M} {g : ℂ → ℂ} {V' V U₀ U₁ : Set ℂ} {y : ι → M} {G : ι → ℂ → ℂ} (hg : QL g V' V) (hU₁ : U₁ ⊆ U₀) (hU₀ : U₀ ⊆ V') (hG : TendstoUniformlyOn G g L U₀)
+    (hGj : ∀ᶠ j in L, DifferentiableOn ℂ (G j) U₀ ∧ Nrm (G j) ∧ ∃ E P, QL (G j) E P ∧ U₁ ⊆ E ∧ Cls (y j) (G j) E)
+    {h₀ : Tan U} (S : Slice y₀ U Q h₀) (hUo₀ : IsOpen U₀) (hcl : closure U ⊆ U₁) (he : EqOn (fn h₀) g U) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ j in L, ∃ m ∈ ball h₀ ε, Cls (y j) (fn m) (cs (fn m) U Q) := by
+  filter_upwards [hGj, mate_eq hg hU₁ hU₀ hG (hGj.mono fun j h => ⟨h.1, h.2.1⟩) S hUo₀ hcl he hε] with j a1 a2
+  obtain ⟨-, -, E, P, g3, g4, g5⟩ := a1
+  obtain ⟨m, m1, -, m2⟩ := a2
+  exact ⟨m, m1, (m2 E P g3 g4).2 _ g5⟩
 
 /-! ## The ends of the vertical segments -/
 
@@ -196,11 +205,21 @@ theorem ends (hU : IsOpen U) (hQU : Q ⊆ U) (hT : IsCompact T) (hTQ : T ⊆ Q) 
 
 /-! ## The theorem -/
 
-/-- **P9: near `h₀` the class `y₀` and the classes of centers `y j → y₀` are graphs over one ball.** -/
-theorem graphs (hMat : Mating) (hUn : UniqLine) : Graphs := by
-  intro y₀ g V' V hy₀ hg hgn hgc
-  obtain ⟨y, n, hyl, hyn⟩ := centers hy₀
-  obtain ⟨U₀, U₁, G, I, u1, u2, u3, u4, u5, u6, -, u7⟩ := hMat y₀ g V' V y hy₀ hg hgn hgc hyl
+/-- the parameters whose classes are graphs near a boundary point: the boundary points and the centers -/
+def Idx : Set M := {x | (x : ℂ) ∈ frontier M ∨ ∃ n, 0 < n ∧ (f x)^[n] 0 = 0}
+
+/-- **the classes near `y₀` are graphs over one ball**: the functions `Λ x h` with `h + l e` of class `x` if and only if `l = Λ x h`, for `x` near `y₀` in `Idx`; they converge to `Λ y₀` -/
+structure Graph (y₀ : M) {U : Set ℂ} (Q T : Set ℂ) (h₀ e : Tan U) (ρ r : ℝ) (Λ : M → Tan U → ℂ) : Prop where
+  hρ : 0 < ρ
+  hr : 0 < r
+  good : ∀ h ∈ ball h₀ ρ, ∀ l : ℂ, ‖l‖ ≤ r → Good U Q T (h + l • e)
+  graph : ∀ᶠ x in 𝓝[Idx] y₀, AnalyticOnNhd ℂ (Λ x) (ball h₀ ρ) ∧ ∀ h ∈ ball h₀ ρ, ‖Λ x h‖ < r ∧ ∀ l : ℂ, ‖l‖ ≤ r → (Cls x (fn (h + l • e)) (cs (fn (h + l • e)) U Q) ↔ l = Λ x h)
+  lim : ∀ h ∈ ball h₀ ρ, Tendsto (fun x => Λ x h) (𝓝[Idx] y₀) (𝓝 (Λ y₀ h))
+
+/-- **P9, for all classes near `y₀`** -/
+theorem graphs_all (hMat : MatingF) (hUn : UniqLine) {y₀ : M} {g : ℂ → ℂ} {V' V : Set ℂ} (hy₀ : (y₀ : ℂ) ∈ frontier M) (hg : QL g V' V) (hgn : Nrm g) (hgc : Cls y₀ g V') :
+    ∃ N₀ : Set ℂ, IsOpen N₀ ∧ Kf g V' ⊆ N₀ ∧ ∀ (U Q : Set ℂ) (h₀ : Tan U), U ⊆ N₀ ∩ V' → EqOn (fn h₀) g U → Slice y₀ U Q h₀ → ∃ (T : Set ℂ) (e : Tan U) (ρ r : ℝ) (Λ : M → Tan U → ℂ), IsCompact T ∧ T ⊆ Q ∧ Graph y₀ Q T h₀ e ρ r Λ := by
+  obtain ⟨U₀, U₁, G, u1, u2, u3, u4, u5, u6, u7⟩ := hMat y₀ g V' V hy₀ hg hgn hgc
   obtain ⟨N₁, o1, o2, o3⟩ := hUn y₀ g V' V hy₀ hg hgn hgc
   obtain ⟨N₂, p1, p2, p3, -⟩ := exists_open_between_and_isCompact_closure hg.isCompact_Kf u2 u3
   refine ⟨N₁ ∩ N₂, o1.inter p1, subset_inter o2 p2, fun U Q h₀ hUN he S => ?_⟩
@@ -244,39 +263,79 @@ theorem graphs (hMat : Mating) (hUn : UniqLine) : Graphs := by
   have b2 : ball h₀ ρ₀ ⊆ ball h₀ (ρ / 2) := ball_subset_ball (min_le_right _ _)
   have hB0 : B y₀ := hB.self_of_nhds
   -- the graphs of the centers
-  have hmate := mate hg u4 u5 u6 (u7.mono fun j hj => ⟨hj.1, hj.2.1, by obtain ⟨E, P, h1, h2, -, h3, -⟩ := hj.2.2.1; exact ⟨E, P, h1, h2, h3⟩⟩) S u1 hcl he hρ₀0
-  obtain ⟨J, hJ⟩ := eventually_atTop.1 ((hyl.eventually hB).and hmate)
-  have hgr : ∀ j, ∃ Λ : Tan U → ℂ, AnalyticOnNhd ℂ Λ (ball h₀ ρ₀) ∧ ∀ h ∈ ball h₀ ρ₀, ‖Λ h‖ < r / 2 ∧ ∀ l : ℂ, ‖l‖ ≤ r → (Cls (y (j + J)) (fn (h + l • e)) (cs (fn (h + l • e)) U Q) ↔ l = Λ h) := fun j => by
-    obtain ⟨j1, j2⟩ := hJ (j + J) (Nat.le_add_left _ _)
-    obtain ⟨n1, n2, n3⟩ := hyn (j + J)
-    refine graph (C := fun h => Cls (y (j + J)) (fn h) (cs (fn h) U Q)) isOpen_ball (hWu _) (fun m hm c => ?_) (fun h k hh hk hl c => Good.cls_lim hU hQU hT hTQ (hWG k hk) (fun i => hWG _ (hh i)) hl tendsto_const_nhds c)
+  have hmate := mate (y := fun x : M => x) hg u4 u5 u6 u7 S u1 hcl he hρ₀0
+  obtain ⟨O, hO, hOo, hy₀O⟩ := _root_.mem_nhds_iff.1 (hB.and hmate)
+  let P : M → (Tan U → ℂ) → Prop := fun x Λ => AnalyticOnNhd ℂ Λ (ball h₀ ρ₀) ∧ ∀ h ∈ ball h₀ ρ₀, ‖Λ h‖ ≤ r / 2 ∧ ∀ l : ℂ, ‖l‖ ≤ r → (Cls x (fn (h + l • e)) (cs (fn (h + l • e)) U Q) ↔ l = Λ h)
+  have hcen : ∀ x ∈ O, (∃ n, 0 < n ∧ (f x)^[n] 0 = 0) → ∃ Λ, P x Λ := fun x hx hn => by
+    classical
+    have n1 := (Nat.find_spec hn).1
+    have n2 := (Nat.find_spec hn).2
+    have n3 : ∀ i, 0 < i → i < Nat.find hn → (f x)^[i] 0 ≠ 0 := fun i hi hin h => Nat.find_min hn hin ⟨hi, h⟩
+    set n := Nat.find hn
+    obtain ⟨j1, j2⟩ := hO hx
+    have hloc : ∀ m ∈ W, Cls x (fn m) (cs (fn m) U Q) → ∃ Ψ : Tan U → ℂ, AnalyticAt ℂ Ψ m ∧ (∀ᶠ h in 𝓝 m, (Cls x (fn h) (cs (fn h) U Q) ↔ Ψ h = 0)) ∧ ∃ v, fderiv ℂ Ψ m v ≠ 0 := fun m hm c => by
+      have hql := (hWG m hm).ql
+      have horb : ∀ i, (fn m)^[i] 0 ∈ U := fun i => (cs_subset _ _ _ (c.1 i)).1
+      exact ⟨fun h => (fn h)^[n] 0, psi_an hU m 0 _ fun i _ => horb i, Good.local_eq hU hQU hT hTQ (by filter_upwards [isOpen_ball.mem_nhds hm] with h hh using hWG h hh) c n1 n2,
+        exists_dir hU hbd n1 horb ((cls_per hql c _).2 n2) fun i hi hin h => n3 i hi hin ((cls_per hql c i).1 h)⟩
+    obtain ⟨Λ, k1, k2⟩ := graph (C := fun h => Cls x (fn h) (cs (fn h) U Q)) isOpen_ball (hWu _) hloc (fun h k hh hk hl c => Good.cls_lim hU hQU hT hTQ (hWG k hk) (fun i => hWG _ (hh i)) hl tendsto_const_nhds c)
       hr0 (fun h hh => hseg h (b2 hh)) (fun h hh l hl => hAB (hδ' h (b1 hh)) j1 l hl) j2
-    have hql := (hWG m hm).ql
-    have horb : ∀ i, (fn m)^[i] 0 ∈ U := fun i => (cs_subset _ _ _ (c.1 i)).1
-    exact ⟨fun h => (fn h)^[n (j + J)] 0, psi_an hU m 0 _ fun i _ => horb i, Good.local_eq hU hQU hT hTQ (by filter_upwards [isOpen_ball.mem_nhds hm] with h hh using hWG h hh) c n1 n2,
-      exists_dir hU hbd n1 horb ((cls_per hql c _).2 n2) fun i hi hin h => n3 i hi hin ((cls_per hql c i).1 h)⟩
-  choose Λ hΛa hΛ using hgr
-  have hyl' : Tendsto (fun j => y (j + J)) atTop (𝓝 y₀) := hyl.comp (tendsto_add_atTop_nat J)
-  -- limits of the graphs
-  have hsub : ∀ h ∈ ball h₀ ρ₀, ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop → ∃ l : ℂ, ‖l‖ ≤ r / 2 ∧ Cls y₀ (fn (h + l • e)) (cs (fn (h + l • e)) U Q) ∧ ∃ ψ : ℕ → ℕ, Tendsto (fun i => Λ (φ (ψ i)) h) atTop (𝓝 l) := fun h hh φ hφ => by
-    obtain ⟨l, hl, ψ, hψ, hlim⟩ := (isCompact_closedBall (0 : ℂ) (r / 2)).tendsto_subseq fun i => mem_closedBall_zero_iff.2 ((hΛ (φ i) h hh).1.le)
-    have hl' := mem_closedBall_zero_iff.1 hl
-    have hin : ∀ i, ‖Λ (φ (ψ i)) h‖ ≤ r := fun i => by have := (hΛ (φ (ψ i)) h hh).1; linarith
-    exact ⟨l, hl', Good.cls_lim hU hQU hT hTQ (hWG _ (hseg h (b2 hh) l (by linarith))) (fun i => hWG _ (hseg h (b2 hh) _ (hin i))) (tendsto_const_nhds.add (hlim.smul_const e)) (hyl'.comp (hφ.comp hψ.tendsto_atTop)) fun i => ((hΛ (φ (ψ i)) h hh).2 _ (hin i)).2 rfl, ψ, hlim⟩
-  have hex : ∀ h ∈ ball h₀ ρ₀, ∃ l : ℂ, ‖l‖ ≤ r / 2 ∧ Cls y₀ (fn (h + l • e)) (cs (fn (h + l • e)) U Q) := fun h hh => by
-    obtain ⟨l, h1, h2, -⟩ := hsub h hh id tendsto_id; exact ⟨l, h1, h2⟩
-  choose! Λ₀ hΛ₀ hΛ₀c using hex
-  have hun : ∀ h ∈ ball h₀ ρ₀, ∀ l : ℂ, ‖l‖ ≤ r → Cls y₀ (fn (h + l • e)) (cs (fn (h + l • e)) U Q) → l = Λ₀ h := fun h hh l hl c => by
-    have h1 : h + l • e = h + Λ₀ h • e + (l - Λ₀ h) • e := shift h e l (Λ₀ h)
+    exact ⟨Λ, k1, fun h hh => ⟨(k2 h hh).1.le, (k2 h hh).2⟩⟩
+  -- limits of graphs
+  have hun : ∀ x : M, ∀ h ∈ ball h₀ ρ₀, ∀ l l' : ℂ, ‖l‖ ≤ r → ‖l'‖ ≤ r → Cls x (fn (h + l • e)) (cs (fn (h + l • e)) U Q) → Cls x (fn (h + l' • e)) (cs (fn (h + l' • e)) U Q) → l = l' := fun x h hh l l' hl hl' c c' => by
+    have h1 : h + l • e = h + l' • e + (l - l') • e := shift h e l l'
     have h2 := hseg h (b2 hh) l hl
     rw [h1] at h2 c
-    exact sub_eq_zero.1 (hWu y₀ _ (hseg h (b2 hh) _ (by have := hΛ₀ h hh; linarith)) _ h2 (hΛ₀c h hh) c)
-  have hlim : ∀ h ∈ ball h₀ ρ₀, Tendsto (fun j => Λ j h) atTop (𝓝 (Λ₀ h)) := fun h hh => tendsto_of_subseq_tendsto fun φ hφ => by
-    obtain ⟨l, h1, h2, ψ, h3⟩ := hsub h hh φ hφ
-    exact ⟨ψ, hun h hh l (by linarith) h2 ▸ h3⟩
-  have hbΛ : ∀ j, ∀ h ∈ ball h₀ ρ₀, ‖Λ j h‖ < r := fun j h hh => (hΛ j h hh).1.trans (half_lt_self hr0)
-  exact ⟨e, ρ₀, r, fun j => y (j + J), fun j => n (j + J), Λ, Λ₀, hρ₀0, hr0, hyl', fun j => ⟨(hyn _).1, (hyn _).2.1⟩, hΛa, Ly.analytic_lim hΛa (fun j h hh => (hbΛ j h hh).le) hlim, hlim,
-    fun j h hh => ⟨hbΛ j h hh, fun l hl => (hΛ j h hh).2 l hl.le⟩,
-    fun h hh => ⟨(hΛ₀ h hh).trans_lt (half_lt_self hr0), fun l hl => ⟨hun h hh l hl.le, fun h1 => h1 ▸ hΛ₀c h hh⟩⟩⟩
+    exact sub_eq_zero.1 (hWu x _ (hseg h (b2 hh) _ hl') _ h2 c' c)
+  have hsub : ∀ (x : M) (y : ℕ → M) (Λ : ℕ → Tan U → ℂ), Tendsto y atTop (𝓝 x) → (∀ j, P (y j) (Λ j)) → ∀ h ∈ ball h₀ ρ₀, ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop →
+      ∃ l : ℂ, ‖l‖ ≤ r / 2 ∧ Cls x (fn (h + l • e)) (cs (fn (h + l • e)) U Q) ∧ ∃ ψ : ℕ → ℕ, Tendsto (fun i => Λ (φ (ψ i)) h) atTop (𝓝 l) := fun x y Λ hy hΛ h hh φ hφ => by
+    obtain ⟨l, hl, ψ, hψ, hlim⟩ := (isCompact_closedBall (0 : ℂ) (r / 2)).tendsto_subseq fun i => mem_closedBall_zero_iff.2 ((hΛ (φ i)).2 h hh).1
+    have hl' := mem_closedBall_zero_iff.1 hl
+    have hin : ∀ i, ‖Λ (φ (ψ i)) h‖ ≤ r := fun i => by have := ((hΛ (φ (ψ i))).2 h hh).1; linarith
+    exact ⟨l, hl', Good.cls_lim hU hQU hT hTQ (hWG _ (hseg h (b2 hh) l (by linarith))) (fun i => hWG _ (hseg h (b2 hh) _ (hin i))) (tendsto_const_nhds.add (hlim.smul_const e)) (hy.comp (hφ.comp hψ.tendsto_atTop)) fun i => (((hΛ (φ (ψ i))).2 h hh).2 _ (hin i)).2 rfl, ψ, hlim⟩
+  have hbd1 : ∀ x ∈ O, (x : ℂ) ∈ frontier M → ∃ Λ, P x Λ := fun x hx hxM => by
+    obtain ⟨y, n, y1, y2⟩ := centers hxM
+    obtain ⟨J, hJ⟩ := eventually_atTop.1 (y1.eventually_mem (hOo.mem_nhds hx))
+    have hyJ : Tendsto (fun j => y (j + J)) atTop (𝓝 x) := y1.comp (tendsto_add_atTop_nat J)
+    choose Λ hΛ using fun j => hcen (y (j + J)) (hJ _ (Nat.le_add_left _ _)) ⟨n (j + J), (y2 _).1, (y2 _).2.1⟩
+    have hex : ∀ h ∈ ball h₀ ρ₀, ∃ l : ℂ, ‖l‖ ≤ r / 2 ∧ Cls x (fn (h + l • e)) (cs (fn (h + l • e)) U Q) := fun h hh => by
+      obtain ⟨l, h1, h2, -⟩ := hsub x _ _ hyJ hΛ h hh id tendsto_id; exact ⟨l, h1, h2⟩
+    choose! Λ₀ hΛ₀ hΛ₀c using hex
+    have hlim : ∀ h ∈ ball h₀ ρ₀, Tendsto (fun j => Λ j h) atTop (𝓝 (Λ₀ h)) := fun h hh => tendsto_of_subseq_tendsto fun φ hφ => by
+      obtain ⟨l, h1, h2, ψ, h3⟩ := hsub x _ _ hyJ hΛ h hh φ hφ
+      exact ⟨ψ, hun x h hh l _ (by linarith) (by have := hΛ₀ h hh; linarith) h2 (hΛ₀c h hh) ▸ h3⟩
+    exact ⟨Λ₀, Ly.analytic_lim (fun j => (hΛ j).1) (fun j h hh => ((hΛ j).2 h hh).1) hlim, fun h hh => ⟨hΛ₀ h hh, fun l hl => ⟨fun c => hun x h hh l _ hl (by have := hΛ₀ h hh; linarith) c (hΛ₀c h hh), fun h1 => h1 ▸ hΛ₀c h hh⟩⟩⟩
+  have hall : ∀ x : M, ∃ Λ, x ∈ O → x ∈ Idx → P x Λ := fun x => by
+    by_cases h : x ∈ O ∧ x ∈ Idx
+    · obtain ⟨Λ, hΛ⟩ := h.2.elim (hbd1 x h.1) (hcen x h.1)
+      exact ⟨Λ, fun _ _ => hΛ⟩
+    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
+  choose Λ hΛ using hall
+  have hOn : ∀ᶠ x in 𝓝[Idx] y₀, x ∈ O ∧ x ∈ Idx := by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (hOo.mem_nhds hy₀O)] with x h1 h2 using ⟨h2, h1⟩
+  have hP₀ := hΛ y₀ hy₀O (.inl hy₀)
+  refine ⟨T, e, ρ₀, r, Λ, hT, hTQ, hρ₀0, hr0, fun h hh l hl => hWG _ (hseg h (b2 hh) l hl), hOn.mono fun x hx => ⟨(hΛ x hx.1 hx.2).1, fun h hh => ⟨((hΛ x hx.1 hx.2).2 h hh).1.trans_lt (half_lt_self hr0), ((hΛ x hx.1 hx.2).2 h hh).2⟩⟩, fun h hh => ?_⟩
+  refine tendsto_of_seq_tendsto fun y hy => ?_
+  obtain ⟨J, hJ⟩ := eventually_atTop.1 (hy.eventually hOn)
+  rw [← tendsto_add_atTop_iff_nat J]
+  have hyJ : Tendsto (fun j => y (j + J)) atTop (𝓝 y₀) := (hy.mono_right nhdsWithin_le_nhds).comp (tendsto_add_atTop_nat J)
+  refine tendsto_of_subseq_tendsto fun φ hφ => ?_
+  obtain ⟨l, h1, h2, ψ, h3⟩ := hsub y₀ _ (fun j => Λ (y (j + J))) hyJ (fun j => hΛ _ (hJ _ (Nat.le_add_left _ _)).1 (hJ _ (Nat.le_add_left _ _)).2) h hh φ hφ
+  exact ⟨ψ, (hP₀.2 h hh).2 l (by linarith) |>.1 h2 ▸ h3⟩
+
+/-- **P9: near `h₀` the class `y₀` and the classes of centers `y j → y₀` are graphs over one ball.** -/
+theorem graphs (hMat : MatingF) (hUn : UniqLine) : Graphs := by
+  intro y₀ g V' V hy₀ hg hgn hgc
+  obtain ⟨N₀, n1, n2, n3⟩ := graphs_all hMat hUn hy₀ hg hgn hgc
+  refine ⟨N₀, n1, n2, fun U Q h₀ hUN he S => ?_⟩
+  obtain ⟨T, e, ρ, r, Λ, -, -, G⟩ := n3 U Q h₀ hUN he S
+  obtain ⟨y, n, y1, y2⟩ := centers hy₀
+  have hc : ∀ j, ∃ n, 0 < n ∧ (f (y j))^[n] 0 = 0 := fun j => ⟨n j, (y2 j).1, (y2 j).2.1⟩
+  have y3 : Tendsto y atTop (𝓝[Idx] y₀) := tendsto_nhdsWithin_iff.2 ⟨y1, Eventually.of_forall fun j => .inr (hc j)⟩
+  obtain ⟨J, hJ⟩ := eventually_atTop.1 (y3.eventually G.graph)
+  have hJ' : ∀ j, _ := fun j => hJ (j + J) (Nat.le_add_left _ _)
+  have g0 := G.graph.self_of_nhdsWithin (.inl hy₀)
+  exact ⟨e, ρ, r, fun j => y (j + J), fun j => n (j + J), fun j => Λ (y (j + J)), Λ y₀, G.hρ, G.hr, y1.comp (tendsto_add_atTop_nat J), fun j => ⟨(y2 _).1, (y2 _).2.1⟩, fun j => (hJ' j).1, g0.1,
+    fun h hh => (G.lim h hh).comp (y3.comp (tendsto_add_atTop_nat J)), fun j h hh => ⟨((hJ' j).2 h hh).1, fun l hl => ((hJ' j).2 h hh).2 l hl.le⟩, fun h hh => ⟨(g0.2 h hh).1, fun l hl => (g0.2 h hh).2 l hl.le⟩⟩
 
 end MLC.Lg

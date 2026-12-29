@@ -269,14 +269,14 @@ section low
 variable {b : ℕ} {c : ℂ} {n : ℕ → ℕ} {t t' : ℕ → ℝ} {ρ y : ℕ → ℂ} {J l p : ℕ} [NeZero p] {U : ℕ → Set ℂ} {C L : ℕ → ZMod p → Set ℂ} {Y : ℕ → Set ℂ} {pr fs is : ℕ → ℂ → ℂ}
 
 /-- **`f^{s n_l} ∘ pr ∘ r` lifts to the filled cover `U₀` at the bush `a`**, and is at most `2^{s n_l / n_{l-1}}` to one near `K'` -/
-theorem low_map (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) {a s : ℕ} (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
+theorem low_map (H : Lvm b c (l + 1) n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is) {a s : ℕ} (ha : Bsh c (n (l - 1)) (n l) a ⊆ Yk (f c)^[n (J - 1)] (Base c n J) 0 0)
     {h₃ : ℝ} {P₃ : ℂ → ℂ} {D K' : Set ℂ} {r E : ℂ → ℂ} (hS : Snd c n l a (s * n l) (U (s * p)) (Y (s * p)) (pr (s * p)) h₃ P₃ D K' r E)
     {h₀ : ℝ} {P₀ E₀ pr₀ : ℂ → ℂ} {U₀ Y₀ : Set ℂ} (F₀ : Filled (Om c 0) (Lit c (n l)) (Bsh c (n (l - 1)) (n l) a) h₀ P₀ U₀ Y₀ pr₀ E₀) :
     ∃ Gl : ℂ → ℂ, DifferentiableOn ℂ Gl D ∧ MapsTo Gl D U₀ ∧ (∀ z ∈ D, pr₀ (Gl z) = (f c)^[s * n l] (pr (s * p) (r z))) ∧
       (∀ z ∈ D, (f c)^[s * n l] (pr (s * p) (r z)) ∈ Lit c (n l) → z ∈ K') ∧
       ∃ N, IsOpen N ∧ K' ⊆ N ∧ ∀ w, {z ∈ N | Gl z = w}.encard ≤ ((2 ^ (s * n l / n (l - 1)) : ℕ) : ℕ∞) := by
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := ⟨l - 1, by have := Z.one_le; omega⟩
-  have Ch := H.ch (m + 1) (by omega)
+  have Ch := H.ch (m + 1) (by omega) (by omega)
   have hsub1 : m + 1 - 1 = m := Nat.add_sub_cancel m 1
   set M := s * n (m + 1) with hMd
   set τ := s * p with hτ
@@ -301,7 +301,7 @@ theorem low_map (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is)
     obtain ⟨q, hq⟩ : n (m + 1 - 1) ∣ M := by rw [hsub1]; exact hd
     rwa [hq, ← bsh_mod, Nat.add_mul_mod_self_left, bsh_mod, ← hq] at h1
   set X := connectedComponentIn ((f c)^[M] ⁻¹' Lit c (n (m + 1))) x with hX
-  have hXi : (f c)^[M] '' X = Bsh c (n (m + 1 - 1)) (n (m + 1)) a := comp_img Ch he
+  have hXi : (f c)^[M] '' X = Bsh c (n (m + 1 - 1)) (n (m + 1)) a := comp_img (Mx.blk_chain Ch) he
   have hKX : ∀ z ∈ K', r z ∈ Y τ ∩ pr τ ⁻¹' X := fun z hz => by
     have h1 := hS.img ▸ mem_image_of_mem r hz
     rwa [cmp_eq H (by omega) hx] at h1
@@ -313,7 +313,7 @@ theorem low_map (H : Lvs b c n t t' ρ y) (Z : Stage c n J l p U C L Y pr fs is)
     (fun z hz => ⟨hS.sub hz, by obtain ⟨u, hu, e⟩ := F₀.sur_k (hKB z hz); exact ⟨u, q2 hu, e⟩⟩) (s2.comp (hG.mono inter_subset_left) fun z hz => hz.2) (fun z hz => q3 (s3 hz.2)) fun z hz => s4 _ hz.2
   refine ⟨g, g1, g2, g3, hK, ?_⟩
   -- the degree
-  obtain ⟨N, n1, n2, n3⟩ := near_deg Ch (H.pos m) (by rw [hsub1]) hd he
+  obtain ⟨N, n1, n2, n3⟩ := near_deg (Mx.blk_chain Ch) (H.pos m) (by rw [hsub1]) hd he
   obtain ⟨O₁, p1, p2, p3, p4⟩ := hS.near
   obtain ⟨O₂, w1, w2, w3, w4⟩ := V₁.near
   refine ⟨(O₁ ∩ r ⁻¹' O₂) ∩ (fun z => pr τ (r z)) ⁻¹' N, ((V₁.holo.continuousOn.comp (hS.holo.continuousOn.mono (inter_subset_left.trans p3)) fun z hz => hr z (p3 hz.1))).isOpen_inter_preimage
@@ -334,9 +334,9 @@ variable (b : ℕ) (c : ℂ) (n : ℕ → ℕ) (t t' : ℕ → ℝ) (ρ y : ℕ 
 (`rm_map`); one turn upstairs is at most `2^{s n_l / n_{l-1}}` turns downstairs (`over_le`); there C2 applies. -/
 theorem overW (hW : WaveLem) : OverW b c n t t' ρ y J l p U C L Y pr fs is := by
   intro H Z y' K Sn a s h₃ P₃ D K' r E ha hS k M i₀ T hT h Q A X i d hi hiM hX u v hu hv huv hvu w hw
-  have Ch := H.ch l Z.one_le
+  have Ch := H.ch l Z.one_le (by omega)
   -- the low tower over the bush `a`
-  obtain ⟨U', Y', pr', fs', is', hLow⟩ := lowEx b c n t t' ρ y H l a Z.one_le
+  obtain ⟨U', Y', pr', fs', is', hLow⟩ := lowEx b c n t t' ρ y l a H Z.one_le
   obtain ⟨b₀, c₀, p', _, C', hb₀, TX⟩ := id hLow
   obtain ⟨h₀, P₀, E₀, F₀⟩ := TX.proj.cover 0
   have F₀' : Filled (Om c 0) (Lit c (n l)) (Bsh c (n (l - 1)) (n l) a) h₀ P₀ (U' 0) (Y' 0) (pr' 0) E₀ := by rw [← bsh_comp Ch hb₀]; exact F₀
@@ -389,7 +389,7 @@ theorem overW (hW : WaveLem) : OverW b c n t t' ρ y J l p U C L Y pr fs is := b
     rw [ENNReal.ofReal_add hB (by positivity), ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_natCast, ENNReal.ofReal_ofNat]
   rw [hR]
   rcases v2.lt_or_eq with hlt | heq
-  · have hWv := hW b c n t t' ρ y y' K H l a Z.one_le Sn U' Y' pr' fs' is' hLow k M i₀ T hT h' Q' A' i hi hiM d (β u) _ mu mv₂ v1 hlt w hw
+  · have hWv := hW b c n t t' ρ y y' K l a H Z.one_le Sn U' Y' pr' fs' is' hLow k M i₀ T hT h' Q' A' i hi hiM d (β u) _ mu mv₂ v1 hlt w hw
     calc _ ≤ _ := pw_mono (hsub _ v3)
       _ ≤ om h' (β u) (β v + ((-(q - 1) : ℤ) : ℝ)) + 6 * ((s * n l / n (l - 1) : ℕ) : ℝ≥0∞) := over_le B _ v1 hlt
       _ ≤ _ := add_le_add_left hWv _
