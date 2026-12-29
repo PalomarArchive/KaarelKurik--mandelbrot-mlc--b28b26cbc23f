@@ -56,7 +56,7 @@ Which files of `MLC/` have which part of the papers. [Jas26b] is the satellite p
 | A priori bounds for quadratic polynomials of every bounded type (`thmA`) | Mx* | `DL-mixed-short.md`, `DL-ql-short.md` |
 | Bounds for the little bushes: quadratic polynomials (`widLe_all`), quadratic-like maps (`beau_wid`, `ren_wid`) | BwA-BwE | `Bushes.md` |
 | Primitive types with no bound on the periods: beau bounds (`prim_beau`), contraction (`prim_exp`), horseshoe (`exists_pshoe`), small copies (`prim_geo`), unstable curves (`exists_pfan`) | UbA-UbF, UcA-UcH, UdA-UdJ | `Unbounded-plan.md` |
-| A counterexample to Lemma 2.2 of Dudko and Lyubich, as we read it (`feigenbaum_counterexample`); not used by anything else | Lemma22.lean | the head of the file |
+| A counterexample to Lemma 2.2 of Dudko and Lyubich, as we read it (`lemma_2_2_fails`); not used by anything else | Lemma22.lean (the statement, to be read alone), Lemma22Proof.lean | the heads of the files |
 | From the wave bound to MLC | RzA to RzL, LyTop2, LyTop | `Chain.md` |
 | Waves: the bound `Wd.WaveBd` | Wa* to Wz* | `WaveBd-blueprint.md`, `GapEx.md`, `W4-blueprint.md` |
 | Alignment (AL): words of curves without homotopies | Nc* | `AL-proof.md`, `AL-blueprint-A.md`, `-B.md`, `-C.md` |

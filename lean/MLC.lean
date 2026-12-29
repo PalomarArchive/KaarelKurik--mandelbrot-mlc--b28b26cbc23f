@@ -1118,6 +1118,7 @@ public import MLC.UdG
 public import MLC.UdH
 public import MLC.UdI
 public import MLC.UdJ
+public import MLC.Lemma22Proof
 public import MLC.Lemma22
 
 @[expose] public section
